@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Check, Copy, RotateCcw } from 'lucide-react';
-import { calculatePollPercentages, PollOption } from '../utils/chaosEngine';
+import { calculatePollPercentages, type PollOption } from '../utils/chaosEngine';
 
 const ORIGINAL_POST_TEXT = `Your AI system works perfectly… until something fails. Have you tested that?
 
@@ -14,18 +14,20 @@ Consider an enterprise AI architecture combining:
 • vLLM for local LLM inference
 • PostgreSQL, Redis, Kafka and vector databases
 • Kubernetes for container orchestration
-• OpenTelemetry, Prometheus and Grafana for observability
+• OpenTelemetry, Prometheus, Grafana, Loki and Tempo for observability
+
+This prototype models the scenarios below. Running them and measuring the outcomes requires a separate test environment.
 
 5 Chaos Domains to test before production:
 1. Application Resilience — kill Spring Boot instances, terminate FastAPI workers, break DB pools.
-2. Distributed Systems Resilience — service discovery outages, Toxiproxy latency/loss, Kafka interrupts.
+2. Distributed Systems Resilience — service discovery outages, TCP latency and cluster packet loss, Kafka interrupts.
 3. AI Infrastructure Resilience — vLLM unavailable, GPU memory pressure, embedding & vector DB splits, malformed LLM responses, interrupted tool calls.
 4. AI Security & Governance — unauthorized tool execution, malicious tool observations, authorization-service outages.
    Critical rule: Failing open must never become a fallback for security authorization.
 5. Delivery & Deployment Resilience — interrupt deployments midway, failed Kubernetes rollouts, auto-rollback, interrupt CI/CD workflows.
 
 Disciplined 7-step lifecycle:
-1. Steady-state baseline → 2. Hypothesis → 3. Controlled failure → 4. Observability measurement → 5. SLO & RTO validation → 6. Verify business & security invariants → 7. Clean up & automate into CI/CD gates.
+1. Steady-state baseline → 2. Hypothesis → 3. Controlled failure → 4. Observability measurement → 5. SLO & RTO validation → 6. Verify business & security invariants → 7. Clean up and document the experiment.
 
 Where would you start first: infrastructure faults, LLM/RAG failure modes, or security fail-closed verification?
 
@@ -33,15 +35,15 @@ Where would you start first: infrastructure faults, LLM/RAG failure modes, or se
 
 const POLISHED_POST_TEXT = `Your enterprise AI stack passes every integration test. Then vLLM hits GPU memory pressure—or your Authorization Service goes dark.
 
-Designing for failure isn’t enough. You have to inject it deliberately and measure what breaks.
+The reference lab models those failures and makes the expected behavior explicit. A separate, isolated experiment is needed to collect evidence.
 
-Across a polyglot enterprise AI platform (Java 21 + Spring Boot, Spring Cloud Gateway, Spring AI, Python FastAPI, vLLM, PostgreSQL, Redis, Kafka, Vector DB, Kubernetes, OpenTelemetry), here are the 5 failure-mode domains every platform team should gate in CI/CD:
+Across a polyglot enterprise AI platform (Java 21 + Spring Boot, Spring Cloud Gateway, Spring AI, Python FastAPI, vLLM, PostgreSQL, Redis, Kafka, Vector DB, Kubernetes, OpenTelemetry), here are five failure domains to plan and validate in an isolated environment:
 
 1. Application Resilience
 Kill Spring Boot pods, terminate FastAPI workers, saturate DB pools, and verify zero duplicate writes.
 
 2. Distributed Systems Resilience
-Inject Toxiproxy latency/packet loss, sever Kafka connectivity, and test bounded retry budgets.
+Model TCP latency, cluster packet loss, and Kafka interruptions. Check bounded retry budgets in a separate experiment.
 
 3. AI Infrastructure & RAG Resilience
 Take vLLM offline, trigger GPU KV-cache pressure, disconnect Vector DBs, and feed malformed JSON into agent tool calls.
@@ -51,9 +53,9 @@ Simulate authorization-service outages and poisoned tool observations.
 Rule: Failing open must never become a fallback for security authorization.
 
 5. Delivery & Deployment Resilience
-Kill Kubernetes rollouts midway, validate automated canary rollbacks, and enforce chaos TTL cleanup when CI/CD runners crash.
+Plan for interrupted deployments, canary rollback by a configured controller, and independent cleanup when a runner exits.
 
-Permissive OSS stack: Toxiproxy (MIT) · Chaos Mesh & LitmusChaos (Apache 2.0) · OpenTelemetry · Prometheus + Grafana · Loki + Tempo.
+Reference open-source tooling: Toxiproxy (MIT) · Chaos Mesh & LitmusChaos (Apache 2.0) · OpenTelemetry · Prometheus + Grafana · Loki + Tempo.
 
 Slide 1: Architectural Resilience Concept · Slide 2: Full 5-Domain Failure-Mode Blueprint.
 
@@ -69,42 +71,29 @@ const INITIAL_POLL: PollOption[] = [
 
 export const PostDraftAndPoll: React.FC = () => {
   const [draftMode, setDraftMode] = useState<'polished' | 'original'>('polished');
-  const [copied, setCopied] = useState(false);
-  const [pollOptions, setPollOptions] = useState<PollOption[]>(INITIAL_POLL);
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [votedId, setVotedId] = useState<PollOption['id'] | null>(null);
 
   const activeText = draftMode === 'polished' ? POLISHED_POST_TEXT : ORIGINAL_POST_TEXT;
+  const pollOptions = INITIAL_POLL.map((option) => ({
+    ...option,
+    votes: option.votes + (votedId === option.id ? 1 : 0),
+  }));
   const pollResults = calculatePollPercentages(pollOptions);
   const totalVotes = pollOptions.reduce((sum, item) => sum + item.votes, 0);
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(activeText);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setCopyStatus('copied');
     } catch {
-      setCopied(false);
+      setCopyStatus('failed');
     }
   };
 
-  const handleVote = (optionId: PollOption['id']) => {
-    setPollOptions((prev) =>
-      prev.map((opt) => {
-        if (opt.id === optionId && votedId !== optionId) {
-          return { ...opt, votes: opt.votes + 1 };
-        }
-        if (opt.id === votedId && votedId !== optionId) {
-          return { ...opt, votes: Math.max(0, opt.votes - 1) };
-        }
-        return opt;
-      })
-    );
-    setVotedId(optionId);
-  };
-
-  const handleResetPoll = () => {
-    setPollOptions(INITIAL_POLL);
-    setVotedId(null);
+  const selectDraft = (mode: 'polished' | 'original') => {
+    setDraftMode(mode);
+    setCopyStatus('idle');
   };
 
   return (
@@ -121,11 +110,12 @@ export const PostDraftAndPoll: React.FC = () => {
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <div className="flex items-center p-1 bg-slate-100 rounded-lg">
                   <button
                     type="button"
-                    onClick={() => setDraftMode('polished')}
+                    aria-pressed={draftMode === 'polished'}
+                    onClick={() => selectDraft('polished')}
                     className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       draftMode === 'polished'
                         ? 'bg-white text-slate-900 shadow-sm'
@@ -136,7 +126,8 @@ export const PostDraftAndPoll: React.FC = () => {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setDraftMode('original')}
+                    aria-pressed={draftMode === 'original'}
+                    onClick={() => selectDraft('original')}
                     className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       draftMode === 'original'
                         ? 'bg-white text-slate-900 shadow-sm'
@@ -152,7 +143,7 @@ export const PostDraftAndPoll: React.FC = () => {
                   onClick={handleCopy}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  {copied ? (
+                  {copyStatus === 'copied' ? (
                     <>
                       <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
                       <span>Copied</span>
@@ -167,8 +158,12 @@ export const PostDraftAndPoll: React.FC = () => {
               </div>
             </div>
 
+            <p role="status" className={copyStatus === 'failed' ? 'mb-3 text-sm text-red-800' : 'sr-only'}>
+              {copyStatus === 'failed' && 'Clipboard access failed. You can select and copy the draft text below.'}
+              {copyStatus === 'copied' && 'Draft copied to clipboard.'}
+            </p>
             <div className="p-6 rounded-xl border border-slate-200 bg-slate-50">
-              <pre className="whitespace-pre-wrap font-sans text-sm text-slate-800 leading-relaxed">
+              <pre className="whitespace-pre-wrap wrap-anywhere font-sans text-sm text-slate-800 leading-relaxed">
                 {activeText}
               </pre>
             </div>
@@ -180,16 +175,16 @@ export const PostDraftAndPoll: React.FC = () => {
               <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-200">
                 <div>
                   <h3 className="text-base font-bold text-slate-900">
-                    Closing Community Poll
+                    Sample Community Poll
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
-                    {totalVotes} total responses
+                    {totalVotes} sample responses. Your selection lasts until reload.
                   </p>
                 </div>
                 {votedId && (
                   <button
                     type="button"
-                    onClick={handleResetPoll}
+                    onClick={() => setVotedId(null)}
                     className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-900 cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
@@ -209,7 +204,7 @@ export const PostDraftAndPoll: React.FC = () => {
                     <button
                       key={option.id}
                       type="button"
-                      onClick={() => handleVote(option.id)}
+                      onClick={() => setVotedId(option.id)}
                       aria-pressed={isVoted}
                       className={`w-full text-left p-3.5 rounded-lg border transition-colors cursor-pointer ${
                         isVoted

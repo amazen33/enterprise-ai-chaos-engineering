@@ -10,95 +10,41 @@ import {
 import {
   ARCHITECTURE_EDGES,
   ARCHITECTURE_NODES,
-  DomainId,
-  EdgeStatus,
+  ARCHITECTURE_PLANES,
+  type DomainId,
   FAILURE_DOMAINS,
   FAULT_SCENARIOS,
-  NodeStatus,
 } from '../data/chaosModel';
-import { getDomainFaults, SimulationSnapshot } from '../utils/chaosEngine';
+import {
+  DIAGRAM_HEIGHT,
+  DIAGRAM_WIDTH,
+  EDGE_STYLE_BY_STATUS,
+  getDomainFaults,
+  getEdgeCoordinates,
+  NODE_STYLE_BY_STATUS,
+  type SimulationSnapshot,
+} from '../utils/chaosEngine';
 
 interface FailureDiagramSectionProps {
   selectedDomain: DomainId;
   onSelectDomain: (domainId: DomainId) => void;
-  selectedFaultId: string | null;
   onSelectFault: (faultId: string | null) => void;
   snapshot: SimulationSnapshot;
 }
 
-const NODE_STYLE_BY_STATUS: Record<
-  NodeStatus,
-  { fill: string; stroke: string; labelColor: string; stateText: string; badgeFill: string }
-> = {
-  nominal: {
-    fill: '#111827',
-    stroke: '#334155',
-    labelColor: '#F8FAFC',
-    stateText: 'NOMINAL',
-    badgeFill: '#64748B',
-  },
-  faulted: {
-    fill: '#450A0A',
-    stroke: '#EF4444',
-    labelColor: '#FEF2F2',
-    stateText: 'FAULTED',
-    badgeFill: '#F87171',
-  },
-  degraded: {
-    fill: '#451A03',
-    stroke: '#F59E0B',
-    labelColor: '#FFFBEB',
-    stateText: 'DEGRADED',
-    badgeFill: '#FBBF24',
-  },
-  fallback_active: {
-    fill: '#052E16',
-    stroke: '#22C55E',
-    labelColor: '#F0FDF4',
-    stateText: 'FALLBACK ACTIVE',
-    badgeFill: '#4ADE80',
-  },
-  fail_closed: {
-    fill: '#172554',
-    stroke: '#3B82F6',
-    labelColor: '#EFF6FF',
-    stateText: 'FAIL-CLOSED DENY',
-    badgeFill: '#60A5FA',
-  },
-};
-
-const EDGE_STYLE_BY_STATUS: Record<
-  EdgeStatus,
-  { stroke: string; width: number; dash?: string }
-> = {
-  nominal: { stroke: '#475569', width: 1.5 },
-  disrupted: { stroke: '#EF4444', width: 2.5, dash: '6 4' },
-  rerouted: { stroke: '#F59E0B', width: 2.5 },
-  blocked: { stroke: '#60A5FA', width: 2.5, dash: '3 4' },
-};
-
-const PLANE_FRAMES = [
-  { label: '01 · EDGE & INGRESS', x: 24, y: 24, w: 180, h: 406 },
-  { label: '02 · APPLICATION & ORCHESTRATION', x: 228, y: 24, w: 298, h: 406 },
-  { label: '03 · SECURITY & GOVERNANCE', x: 550, y: 24, w: 266, h: 198 },
-  { label: '04 · AI INFERENCE & DATA BACKBONE', x: 550, y: 232, w: 586, h: 198 },
-  { label: '05 · DATA & EVENT STORES', x: 830, y: 24, w: 306, h: 198 },
-  { label: '06 · DELIVERY, ORCHESTRATION & OBSERVABILITY PLANES', x: 24, y: 448, w: 1112, h: 152 },
-];
-
 export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
   selectedDomain,
   onSelectDomain,
-  selectedFaultId,
   onSelectFault,
   snapshot,
 }) => {
   const domainFaults = getDomainFaults(selectedDomain);
   const activeDomainMeta = FAILURE_DOMAINS.find((d) => d.id === selectedDomain)!;
-  const activeFault = snapshot.activeFault;
+  const activeFault = snapshot.selectedScenario;
   const nodeMap = new Map(ARCHITECTURE_NODES.map((n) => [n.id, n]));
 
   const handleNodeClick = (nodeId: string) => {
+    if (activeFault?.targetNodeId === nodeId) return;
     const matchingFault = FAULT_SCENARIOS.find((f) => f.targetNodeId === nodeId);
     if (matchingFault) {
       onSelectDomain(matchingFault.domainId);
@@ -122,9 +68,8 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
               Failure-Mode Architecture Diagram &amp; Post Review
             </h1>
             <p className="mt-2.5 text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
-              Simulate real-world faults across Java 21, Spring AI, FastAPI, vLLM, vector stores,
-              fail-closed authorization, and Kubernetes rollouts to inspect blast radius and CI/CD
-              resilience gates.
+              Explore modeled failures across application services, AI inference, authorization, and delivery.
+              Each scenario shows its expected blast radius and resilience outcomes.
             </p>
           </div>
 
@@ -141,10 +86,15 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
           </div>
         </div>
 
+        <p className="mb-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm text-blue-950">
+          <strong>Simulation only.</strong> Selecting a scenario updates the diagram from predefined data.
+          Tools, thresholds, and metrics are illustrative. This prototype runs no experiments and collects no telemetry.
+        </p>
+
         {/* Domain Filter Bar */}
         <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div
-            role="tablist"
+            role="group"
             aria-label="Chaos Failure Domains"
             className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-200/75 rounded-lg"
           >
@@ -153,9 +103,8 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
               return (
                 <button
                   key={domain.id}
-                  role="tab"
                   type="button"
-                  aria-selected={isActive}
+                  aria-pressed={isActive}
                   onClick={() => {
                     onSelectDomain(domain.id);
                     const firstFault = getDomainFaults(domain.id)[0];
@@ -183,7 +132,7 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
         {/* Fault Selector Strip */}
         <div className="mb-5 grid grid-cols-1 md:grid-cols-3 gap-3">
           {domainFaults.map((fault) => {
-            const isSelected = fault.id === selectedFaultId;
+            const isSelected = fault.id === activeFault?.id;
             return (
               <button
                 key={fault.id}
@@ -210,26 +159,27 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
                     isSelected ? 'text-slate-300' : 'text-slate-500'
                   }`}
                 >
-                  {fault.injectionTool} · RTO {fault.rtoTarget}
+                  Proposed: {fault.proposedMethod}
+                  {fault.rtoTarget && ` · Example RTO ${fault.rtoTarget}`}
                 </p>
               </button>
             );
           })}
         </div>
 
-        {/* Main Technical Diagram + Live Fault Inspector */}
+        {/* Main Technical Diagram and Scenario Inspector */}
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
           {/* Vector Architecture Blueprint Canvas */}
-          <div className="xl:col-span-8 bg-[#0B1120] border border-slate-800 rounded-xl p-4 flex flex-col gap-3">
+          <div className="min-w-0 xl:col-span-8 bg-[#0B1120] border border-slate-800 rounded-xl p-4 flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
               <div>
-                <h2 className="text-sm font-semibold text-slate-100">
+                <h2 className="text-sm font-semibold text-slate-100" aria-live="polite">
                   {activeFault
-                    ? `Active Fault Injection: ${activeFault.title}`
-                    : 'Steady-State Enterprise AI Topology'}
+                    ? `Selected Failure Scenario: ${activeFault.title}`
+                    : 'Nominal Model State'}
                 </h2>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Click any architecture node or select a scenario above to trace failure propagation.
+                  Select a scenario or an interactive node to inspect modeled effects.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono text-slate-300">
@@ -252,67 +202,29 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
               </div>
             </div>
 
-            <div className="w-full overflow-x-auto">
+            <div className="w-full overflow-x-auto" role="region" aria-label="Scrollable architecture diagram" tabIndex={0}>
               <svg
                 data-testid="failure-mode-diagram"
-                viewBox="0 0 1160 612"
+                viewBox={`0 0 ${DIAGRAM_WIDTH} ${DIAGRAM_HEIGHT}`}
                 className="w-full min-w-[760px] h-auto block select-none"
-                role="img"
+                role="group"
                 aria-label="Enterprise AI failure-mode architecture diagram"
               >
                 <defs>
-                  <marker
-                    id="arrow-nominal"
-                    viewBox="0 0 10 10"
-                    refX="8"
-                    refY="5"
-                    markerWidth="6"
-                    markerHeight="6"
-                    orient="auto-start-reverse"
-                  >
-                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569" />
-                  </marker>
-                  <marker
-                    id="arrow-disrupted"
-                    viewBox="0 0 10 10"
-                    refX="8"
-                    refY="5"
-                    markerWidth="6"
-                    markerHeight="6"
-                    orient="auto-start-reverse"
-                  >
-                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#EF4444" />
-                  </marker>
-                  <marker
-                    id="arrow-rerouted"
-                    viewBox="0 0 10 10"
-                    refX="8"
-                    refY="5"
-                    markerWidth="6"
-                    markerHeight="6"
-                    orient="auto-start-reverse"
-                  >
-                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#F59E0B" />
-                  </marker>
-                  <marker
-                    id="arrow-blocked"
-                    viewBox="0 0 10 10"
-                    refX="8"
-                    refY="5"
-                    markerWidth="6"
-                    markerHeight="6"
-                    orient="auto-start-reverse"
-                  >
-                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#60A5FA" />
-                  </marker>
+                  {Object.entries(EDGE_STYLE_BY_STATUS).map(([status, { stroke }]) => (
+                    <marker key={status} id={`arrow-${status}`} viewBox="0 0 10 10" refX="9" refY="5"
+                      markerWidth="6" markerHeight="6" orient="auto">
+                      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill={stroke} />
+                    </marker>
+                  ))}
                 </defs>
 
                 {/* Subtle Blueprint Grid */}
-                <rect x="0" y="0" width="1160" height="612" rx="8" fill="#0B1120" />
+                <rect x="0" y="0" width={DIAGRAM_WIDTH} height={DIAGRAM_HEIGHT} rx="8" fill="#0B1120" />
 
                 {/* Plane Containers */}
-                {PLANE_FRAMES.map((frame) => (
-                  <g key={frame.label}>
+                {ARCHITECTURE_PLANES.map((frame) => (
+                  <g key={frame.id}>
                     <rect
                       x={frame.x}
                       y={frame.y}
@@ -327,7 +239,7 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
                     <text
                       x={frame.x + 12}
                       y={frame.y + 18}
-                      fill="#64748B"
+                      fill="#94A3B8"
                       fontSize="10"
                       fontWeight="600"
                       fontFamily="JetBrains Mono, monospace"
@@ -343,36 +255,21 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
                   const to = nodeMap.get(edge.to);
                   if (!from || !to) return null;
 
-                  const x1 = from.x + from.w / 2;
-                  const y1 = from.y + from.h / 2;
-                  const x2 = to.x + to.w / 2;
-                  const y2 = to.y + to.h / 2;
-
-                  const dx = x2 - x1;
-                  const dy = y2 - y1;
-                  const dist = Math.hypot(dx, dy) || 1;
-                  const startOffset = 22;
-                  const endOffset = 26;
-                  const sx = x1 + (dx / dist) * startOffset;
-                  const sy = y1 + (dy / dist) * startOffset;
-                  const ex = x2 - (dx / dist) * endOffset;
-                  const ey = y2 - (dy / dist) * endOffset;
-
                   const edgeStatus = snapshot.edgeStatuses[edge.id];
                   const style = EDGE_STYLE_BY_STATUS[edgeStatus];
 
                   return (
                     <g key={edge.id}>
                       <line
-                        x1={sx}
-                        y1={sy}
-                        x2={ex}
-                        y2={ey}
+                        {...getEdgeCoordinates(from, to)}
                         stroke={style.stroke}
                         strokeWidth={style.width}
                         strokeDasharray={style.dash}
                         markerEnd={`url(#arrow-${edgeStatus})`}
-                      />
+                        pointerEvents="stroke"
+                      >
+                        <title>{`${from.label} → ${to.label}: ${edge.label} (${edgeStatus})`}</title>
+                      </line>
                     </g>
                   );
                 })}
@@ -382,21 +279,22 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
                   const status = snapshot.nodeStatuses[node.id];
                   const palette = NODE_STYLE_BY_STATUS[status];
                   const isTarget = activeFault?.targetNodeId === node.id;
+                  const hasScenarios = FAULT_SCENARIOS.some((scenario) => scenario.targetNodeId === node.id);
 
                   return (
                     <g
                       key={node.id}
-                      onClick={() => handleNodeClick(node.id)}
+                      onClick={hasScenarios ? () => handleNodeClick(node.id) : undefined}
                       onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
+                        if (hasScenarios && (e.key === 'Enter' || e.key === ' ')) {
                           e.preventDefault();
                           handleNodeClick(node.id);
                         }
                       }}
-                      role="button"
-                      tabIndex={0}
-                      aria-label={`Inspect faults targeting ${node.label} (status: ${palette.stateText})`}
-                      className="cursor-pointer focus:outline-none"
+                      role={hasScenarios ? 'button' : undefined}
+                      tabIndex={hasScenarios ? 0 : undefined}
+                      aria-label={hasScenarios ? `Inspect scenarios targeting ${node.label} (${palette.stateText})` : undefined}
+                      className={hasScenarios ? 'group cursor-pointer' : undefined}
                     >
                       <rect
                         x={node.x}
@@ -407,12 +305,13 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
                         fill={palette.fill}
                         stroke={palette.stroke}
                         strokeWidth={isTarget ? 2.5 : 1.5}
+                        className="group-focus-visible:stroke-white"
                       />
                       <text
                         x={node.x + 12}
                         y={node.y + 24}
                         fill={palette.labelColor}
-                        fontSize="13"
+                        fontSize="12"
                         fontWeight="600"
                         fontFamily="Plus Jakarta Sans, sans-serif"
                       >
@@ -444,19 +343,21 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
             </div>
           </div>
 
-          {/* Live Fault Inspector Panel */}
+          {/* Scenario Inspector Panel */}
           <aside
-            aria-label="Fault Injection Inspector"
-            className="xl:col-span-4 bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between"
+            aria-label="Failure scenario details"
+            className="min-w-0 xl:col-span-4 bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between"
           >
             {activeFault ? (
               <div className="space-y-5">
                 <div className="pb-4 border-b border-slate-200">
-                  <div className="flex items-center justify-between gap-2 text-xs font-mono text-slate-500">
-                    <span>{activeFault.injectionTool}</span>
-                    <span className="tabular-nums font-semibold text-slate-900">
-                      RTO {activeFault.rtoTarget}
-                    </span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-600">
+                    <span>Proposed: {activeFault.proposedMethod}</span>
+                    {activeFault.rtoTarget && (
+                      <span className="tabular-nums font-semibold text-slate-900">
+                        Example RTO {activeFault.rtoTarget}
+                      </span>
+                    )}
                   </div>
                   <h3 className="mt-2 text-lg font-bold text-slate-900 leading-snug">
                     {activeFault.title}
@@ -468,7 +369,7 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
 
                 <div>
                   <h4 className="text-xs font-semibold text-slate-900 uppercase tracking-wider">
-                    Blast Radius &amp; Node Responses
+                    Modeled Blast Radius &amp; Node Responses
                   </h4>
                   <ul className="mt-2.5 space-y-2.5">
                     {activeFault.blastRadiusNodes.map((impact) => {
@@ -519,27 +420,34 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
                       <span>Security &amp; Business Invariant</span>
                     </div>
                     <p className="mt-1 text-xs text-blue-900 leading-relaxed">
-                      {activeFault.securityInvariant}
+                      {activeFault.invariant}
                     </p>
                   </div>
 
                   <div>
                     <h4 className="text-xs font-semibold text-slate-900 mb-2">
-                      Observability Telemetry
+                      Illustrative Scenario Metrics
                     </h4>
+                    <p className="text-xs text-slate-600 mb-2">
+                      Example values for a future experiment. No measurements were collected.
+                    </p>
                     <div className="space-y-1.5">
-                      {activeFault.telemetrySignals.map((sig) => (
+                      {activeFault.illustrativeSignals.map((sig) => (
                         <div
                           key={sig.metric}
-                          className="flex items-center justify-between text-xs py-1.5 border-b border-slate-100 last:border-b-0"
+                          className="flex items-start justify-between gap-3 text-xs py-1.5 border-b border-slate-100 last:border-b-0"
                         >
                           <span className="text-slate-600">{sig.metric}</span>
-                          <span className="font-mono tabular-nums font-medium text-slate-900">
+                          <span className="font-mono tabular-nums font-medium text-slate-900 text-right">
                             {sig.value}
                           </span>
                         </div>
                       ))}
                     </div>
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-semibold text-slate-900">Expected Service Impact</h4>
+                    <p className="mt-1 text-xs text-slate-600">{activeFault.expectedServiceImpact}</p>
                   </div>
                 </div>
               </div>
@@ -548,15 +456,15 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
                 <div>
                   <div className="flex items-center gap-2 text-emerald-700 text-xs font-semibold">
                     <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-                    <span>Steady-State Baseline Active</span>
+                    <span>Nominal Model State</span>
                   </div>
                   <h3 className="mt-2 text-lg font-bold text-slate-900">
-                    No Controlled Fault Active
+                    No modeled fault selected
                   </h3>
                   <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                    All 15 enterprise AI components across Spring Boot, Spring AI, FastAPI, vLLM,
-                    Vector DB, Kafka, and Fail-Closed Authorization are operating within steady-state
-                    SLOs.
+                    {snapshot.unknownScenario
+                      ? 'The requested scenario is unknown. The diagram shows the reference topology.'
+                      : 'The diagram shows the reference topology. Infrastructure health and SLO compliance require a measured baseline.'}
                   </p>
                 </div>
 
@@ -566,8 +474,8 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
                     <span>Critical Security Principle</span>
                   </div>
                   <p className="text-xs text-slate-600 leading-relaxed">
-                    Failing open must never become a fallback for security authorization. Select
-                    Domain 04 (Authorization-Service Outage) to verify fail-closed enforcement.
+                    Protected operations require an explicit allow decision. If authorization is unavailable,
+                    deny the operation. Explore the scenario to see the expected behavior.
                   </p>
                 </div>
 
@@ -579,7 +487,7 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
                   }}
                   className="w-full py-2.5 px-4 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
                 >
-                  Simulate Authorization Outage (Fail-Closed)
+                  View Authorization Outage Scenario
                 </button>
               </div>
             )}

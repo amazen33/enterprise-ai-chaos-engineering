@@ -1,6 +1,5 @@
 {
   "name": "ChaosAI Architecture",
-  "description": "Enterprise AI chaos engineering studio featuring an interactive failure-mode technical diagram, infographic audit, post cover visual, and CI/CD resilience gates.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "description": "Interactive reference architecture with modeled failure scenarios, illustrative metrics, and SVG export.",
+  "requestFramePermissions": []
 }

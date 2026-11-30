@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { DomainId } from './data/chaosModel';
+import type { DomainId } from './data/chaosModel';
 import {
   buildStandaloneDiagramSvg,
   computeSimulationSnapshot,
@@ -12,7 +12,7 @@ import { PostDraftAndPoll } from './components/PostDraftAndPoll';
 
 export default function App() {
   const [selectedDomain, setSelectedDomain] = useState<DomainId>('security');
-  const [selectedFaultId, setSelectedFaultId] = useState<string | null>('sec_authz_outage');
+  const [selectedFaultId, setSelectedFaultId] = useState<string | null>(null);
 
   const snapshot = useMemo(
     () => computeSimulationSnapshot(selectedFaultId),
@@ -31,18 +31,17 @@ export default function App() {
     document.body.appendChild(link);
     link.click();
     link.remove();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   return (
     <div id="top" className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       <Header onExportSvg={handleExportSvg} />
 
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         <FailureDiagramSection
           selectedDomain={selectedDomain}
           onSelectDomain={setSelectedDomain}
-          selectedFaultId={selectedFaultId}
           onSelectFault={setSelectedFaultId}
           snapshot={snapshot}
         />
@@ -57,7 +56,7 @@ export default function App() {
       <footer className="border-t border-slate-200 bg-slate-50 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <span>ChaosAI Architecture · Enterprise AI Failure-Mode Blueprint</span>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap justify-center items-center gap-x-6 gap-y-2">
             <a href="#failure-diagram" className="hover:text-slate-900 transition-colors">
               Failure Diagram
             </a>

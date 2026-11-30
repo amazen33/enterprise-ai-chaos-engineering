@@ -1,24 +1,16 @@
 import React, { useState } from 'react';
 import { AlertCircle, CheckCircle2, Download, ImageOff } from 'lucide-react';
 import {
-  GENERATED_COVER_IMAGE_PATH,
   INFOGRAPHIC_REVIEW_FINDINGS,
   POST_COPY_REVIEW,
-  UPLOADED_INFOGRAPHIC_PATH,
 } from '../data/chaosModel';
+import cover from '../assets/images/chaos-ai-cover.jpg';
+
+const infographic = `${import.meta.env.BASE_URL}assets/reference/illustrative-infographic.svg`;
 
 export const VisualAndPostReview: React.FC = () => {
-  const [origFailed, setOrigFailed] = useState(false);
-  const [genFailed, setGenFailed] = useState(false);
-
-  const handleDownloadGenerated = () => {
-    const link = document.createElement('a');
-    link.href = GENERATED_COVER_IMAGE_PATH;
-    link.download = 'chaos_engineering_ai_post_cover.jpg';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-  };
+  const [infographicFailed, setInfographicFailed] = useState(false);
+  const [coverFailed, setCoverFailed] = useState(false);
 
   return (
     <section id="visual-review" className="py-16 border-b border-slate-200 bg-white">
@@ -28,91 +20,92 @@ export const VisualAndPostReview: React.FC = () => {
             Visual Asset Audit · Side-by-Side Comparison
           </p>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 [text-wrap:balance]">
-            Review of Original Infographic &amp; Generated Post Cover
+            Infographic Review &amp; Editorial Cover
           </h2>
           <p className="mt-2.5 text-sm text-slate-600 leading-relaxed">
-            Evaluating the attached graphic against your post content revealed text distortion,
-            omitted delivery resilience, and flattened architecture layers. Below is the audited
-            comparison alongside a clean editorial cover image generated for the post.
+            Compare a deliberately incomplete infographic with an editorial cover. The review below
+            explains the architecture and lifecycle details to preserve in a finished diagram.
           </p>
         </div>
 
         {/* Side-by-Side Visual Comparison */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch pb-12 border-b border-slate-200">
-          {/* Original Uploaded Graphic */}
+          {/* Illustrative Review Draft */}
           <div className="flex flex-col justify-between border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
-            <div className="p-5 border-b border-slate-200 bg-white flex items-center justify-between gap-4">
+            <div className="p-5 border-b border-slate-200 bg-white flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h3 className="text-base font-semibold text-slate-900">
-                  Original Uploaded Infographic
+                  Illustrative Infographic
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Attached Draft · Contains typography &amp; scope gaps
+                  Original review exercise with intentional gaps
                 </p>
               </div>
               <span className="text-xs font-mono font-semibold text-red-700 whitespace-nowrap shrink-0">
-                5 Issues Found
+                {INFOGRAPHIC_REVIEW_FINDINGS.length} Issues Found
               </span>
             </div>
 
             <div className="aspect-video bg-slate-950 relative overflow-hidden">
-              {!origFailed ? (
+              {!infographicFailed ? (
                 <img
-                  src={UPLOADED_INFOGRAPHIC_PATH}
-                  alt="Original uploaded Chaos Engineering for AI Resilience infographic with domino typo and 4-card experiment layout"
-                  referrerPolicy="no-referrer"
-                  onError={() => setOrigFailed(true)}
+                  src={infographic}
+                  alt="Deliberately incomplete infographic showing a misspelled title, four failure domains, a simplified system overview, and six lifecycle stages"
+                  loading="lazy"
+                  decoding="async"
+                  onError={() => setInfographicFailed(true)}
                   className="w-full h-full object-contain"
                 />
               ) : (
                 <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 p-6 text-center">
                   <ImageOff className="w-6 h-6 mb-2" aria-hidden="true" />
-                  <p className="text-xs">Original infographic preview unavailable</p>
+                  <p className="text-xs">Infographic preview unavailable</p>
                 </div>
               )}
             </div>
 
             <div className="p-5 text-xs text-slate-600 leading-relaxed">
-              Key catches: domino spelling error (<span className="font-mono text-red-700">FAILUIEE</span>),
+              Key catches: title typo (<span className="font-mono text-red-700">FAILRE</span>),
               missing Section 5 (Delivery &amp; Deployment), 6-step lifecycle instead of 7, and
               missing Authorization Engine node in the architecture stack.
             </div>
           </div>
 
-          {/* Newly Generated Post Cover */}
+          {/* Editorial Cover */}
           <div className="flex flex-col justify-between border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
-            <div className="p-5 border-b border-slate-200 bg-white flex items-center justify-between gap-4">
+            <div className="p-5 border-b border-slate-200 bg-white flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h3 className="text-base font-semibold text-slate-900">
-                  Generated Editorial Post Cover (16:9)
+                  Editorial Post Cover (16:9)
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Clean visual hook · Zero AI text artifacts
+                  Original illustration of a contained failure
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={handleDownloadGenerated}
+              <a
+                href={cover}
+                download="chaos_engineering_ai_post_cover.jpg"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Download Cover</span>
-              </button>
+              </a>
             </div>
 
             <div className="aspect-video bg-slate-950 relative overflow-hidden">
-              {!genFailed ? (
+              {!coverFailed ? (
                 <img
-                  src={GENERATED_COVER_IMAGE_PATH}
-                  alt="Generated architectural illustration showing distributed AI server modules and an amber protective shield isolating a crimson fault pulse"
-                  referrerPolicy="no-referrer"
-                  onError={() => setGenFailed(true)}
+                  src={cover}
+                  alt="Architectural illustration of an amber shield between a red fault pulse and two blue service modules"
+                  loading="lazy"
+                  decoding="async"
+                  onError={() => setCoverFailed(true)}
                   className="w-full h-full object-cover"
                 />
               ) : (
                 <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 p-6 text-center">
                   <ImageOff className="w-6 h-6 mb-2" aria-hidden="true" />
-                  <p className="text-xs">Generated post cover preview unavailable</p>
+                  <p className="text-xs">Post cover preview unavailable</p>
                 </div>
               )}
             </div>

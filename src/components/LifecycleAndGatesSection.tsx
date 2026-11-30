@@ -1,11 +1,11 @@
 import React from 'react';
-import { CheckCircle2, Shield } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import {
   LIFECYCLE_STEPS,
   RESILIENCE_GATES,
   TOOLING_ECOSYSTEM,
 } from '../data/chaosModel';
-import { SimulationSnapshot } from '../utils/chaosEngine';
+import type { SimulationSnapshot } from '../utils/chaosEngine';
 
 interface LifecycleAndGatesSectionProps {
   snapshot: SimulationSnapshot;
@@ -27,12 +27,12 @@ export const LifecycleAndGatesSection: React.FC<LifecycleAndGatesSectionProps> =
               From Controlled Experiments to Engineering Gates
             </h2>
             <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-              Every chaos test follows all seven steps—preserving Step 6 (verifying business and
-              security invariants) before promoting checks into CI/CD pipelines.
+              The lab describes hypotheses and expected outcomes. A controlled experiment is needed
+              to collect evidence and evaluate recovery and invariants independently.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3">
             {LIFECYCLE_STEPS.map((item) => (
               <div
                 key={item.step}
@@ -50,6 +50,7 @@ export const LifecycleAndGatesSection: React.FC<LifecycleAndGatesSectionProps> =
                     {item.title}
                   </h3>
                   <p className="mt-2 text-xs text-slate-600 leading-relaxed">{item.detail}</p>
+                  <p className="mt-2 text-[11px] font-semibold text-blue-800">{item.modelCoverage}</p>
                 </div>
                 <p className="mt-4 pt-3 border-t border-slate-200/80 text-[11px] font-mono text-slate-500">
                   {item.artifact}
@@ -59,54 +60,56 @@ export const LifecycleAndGatesSection: React.FC<LifecycleAndGatesSectionProps> =
           </div>
         </div>
 
-        {/* Automated CI/CD Resilience Gates + Tooling Ecosystem */}
+        {/* Proposed Resilience Gates + Tooling Ecosystem */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* 6 Automated Resilience Gates */}
-          <div className="lg:col-span-7">
-            <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2 mb-4">
-              <h3 className="text-lg font-bold text-slate-900 whitespace-nowrap shrink-0">
-                Automated CI/CD Resilience Gates
+          {/* Scenario gate expectations */}
+          <div className="min-w-0 lg:col-span-7">
+            <div className="mb-4">
+              <h3 className="text-lg font-bold text-slate-900">
+                Proposed Resilience Gates
               </h3>
-              <span className="text-xs font-mono text-slate-500 truncate">
-                {snapshot.activeFault
-                  ? `Evaluated for: ${snapshot.activeFault.title}`
-                  : 'Steady-State Standby'}
-              </span>
+              <p className="mt-1 text-sm text-slate-600">
+                Thresholds are examples. Expected passes are authored assumptions for the selected scenario.
+                A future experiment must collect evidence before a gate can be evaluated.
+              </p>
             </div>
 
-            <div className="overflow-x-auto bg-white border border-slate-200 rounded-xl">
+            <div className="overflow-x-auto bg-white border border-slate-200 rounded-xl" role="region" aria-label="Proposed resilience gates" tabIndex={0}>
               <table className="w-full text-left border-collapse">
+                <caption className="sr-only">
+                  {snapshot.selectedScenario
+                    ? `Gate expectations for ${snapshot.selectedScenario.title}`
+                    : 'No modeled fault selected'}
+                </caption>
                 <thead>
                   <tr className="border-b border-slate-200 text-[11px] font-mono text-slate-500 uppercase">
-                    <th className="py-3 px-4 font-semibold">Gate Invariant</th>
-                    <th className="py-3 px-4 font-semibold">Target</th>
-                    <th className="py-3 px-4 font-semibold">Telemetry Source</th>
-                    <th className="py-3 px-4 font-semibold text-right">Status</th>
+                    <th className="py-3 px-4 font-semibold">Gate Criterion</th>
+                    <th className="py-3 px-4 font-semibold">Example Target</th>
+                    <th className="py-3 px-4 font-semibold">Proposed Evidence</th>
+                    <th className="py-3 px-4 font-semibold text-right">Model Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-xs">
                   {RESILIENCE_GATES.map((gate) => {
-                    const status = snapshot.gateResults[gate.id];
+                    const status = snapshot.gateExpectations[gate.id];
+                    const target = gate.id === 'g_rto' && snapshot.selectedScenario
+                      ? snapshot.selectedScenario.rtoTarget ?? 'Not applicable'
+                      : gate.threshold;
                     return (
                       <tr key={gate.id} className="hover:bg-slate-50 transition-colors">
                         <td className="py-3 px-4 font-medium text-slate-900">{gate.criterion}</td>
                         <td className="py-3 px-4 font-mono tabular-nums text-slate-700 whitespace-nowrap">
-                          {gate.threshold}
+                          {target}
                         </td>
                         <td className="py-3 px-4 text-slate-500">{gate.verificationSource}</td>
                         <td className="py-3 px-4 text-right whitespace-nowrap">
-                          {status === 'pass' ? (
+                          {status === 'expected_pass' ? (
                             <span className="inline-flex items-center gap-1 font-mono font-semibold text-emerald-700">
                               <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                              VERIFIED
-                            </span>
-                          ) : status === 'guarded' ? (
-                            <span className="inline-flex items-center gap-1 font-mono font-semibold text-blue-700">
-                              <Shield className="w-3.5 h-3.5" aria-hidden="true" />
-                              UNAFFECTED
+                              EXPECTED PASS
                             </span>
                           ) : (
-                            <span className="font-mono text-slate-500">STANDBY</span>
+                            <span className="font-mono text-slate-600">NOT EVALUATED</span>
                           )}
                         </td>
                       </tr>
@@ -118,14 +121,14 @@ export const LifecycleAndGatesSection: React.FC<LifecycleAndGatesSectionProps> =
           </div>
 
           {/* Open-Source Tooling Stack */}
-          <div className="lg:col-span-5">
+          <div className="min-w-0 lg:col-span-5">
             <h3 className="text-lg font-bold text-slate-900 mb-4">
-              Permissive Open-Source Stack
+              Reference Open-Source Tooling
             </h3>
             <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200">
               {TOOLING_ECOSYSTEM.map((tool) => (
                 <div key={tool.name} className="p-4">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-sm font-semibold text-slate-900">{tool.name}</span>
                     <span className="text-xs font-mono text-slate-500">
                       {tool.license} · {tool.layer}

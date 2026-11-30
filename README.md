@@ -1,8 +1,10 @@
 # Enterprise AI Chaos Engineering
 
-**Architecture Blueprint & Resilience Lab** is an interactive reference architecture for designing and discussing failure scenarios in distributed AI platforms. The proposed initial release, **v0.1.0**, is a browser-based modeling prototype.
+**Architecture Blueprint & Resilience Lab** is an interactive reference architecture for designing and discussing failure scenarios in distributed AI platforms. The initial release, **v0.1.0**, is a browser-based modeling prototype.
 
-Select a scenario to inspect the affected nodes and dependency paths, proposed experiment method, resilience mechanism, invariant, and illustrative metrics. The diagram starts in the nominal model state and can be downloaded as a standalone SVG. The app also includes an infographic review exercise, a downloadable cover, and sample post and poll content.
+[Open the live lab](https://chaos.amazen33.dev/)
+
+Select a scenario to inspect the affected nodes and dependency paths, proposed experiment method, resilience mechanism, invariant, and illustrative metrics. The diagram starts in the nominal model state and can be downloaded as a standalone SVG.
 
 ## Implementation scope
 
@@ -63,12 +65,9 @@ Protected operations must fail closed when an explicit, applicable authorization
 | Path | Purpose |
 | --- | --- |
 | `src/data/chaosModel.ts` | Reference topology, scenario catalog, lifecycle, and gate definitions |
-| `src/utils/` | Deterministic scenario projection, SVG export, poll math, and tests |
-| `src/components/` | Diagram, inspector, lifecycle, and editorial views |
-| `src/assets/`, `public/assets/` | Editorial cover and deliberately incomplete review infographic |
+| `src/utils/` | Deterministic scenario projection, SVG export, and tests |
+| `src/components/` | Diagram, scenario inspector, lifecycle, and resilience gates |
 | `docs/`, `.github/workflows/` | Design and methodology guides, routine CI |
-
-Browse the [cover artwork](src/assets/images/chaos-ai-cover.jpg) or open the app for the interactive architecture diagram.
 
 ## Roadmap and contributions
 
@@ -80,4 +79,4 @@ Live execution, telemetry collection, real authorization enforcement, and automa
 
 ## License and artwork
 
-The project source, documentation, and original artwork in this release are available under the [Apache License 2.0](LICENSE). See [artwork provenance](docs/artwork-provenance.md) for the scope of that grant and details about the release illustrations. Third-party dependencies and reference technologies retain their own licenses. The lockfile records dependency licenses, including MPL-2.0 for Lightning CSS and its native packages.
+The project source and documentation are available under the [Apache License 2.0](LICENSE). See [artwork provenance](docs/artwork-provenance.md) for the illustrations included in v0.1.0. Third-party dependencies and reference technologies retain their own licenses. The lockfile records dependency licenses, including MPL-2.0 for Lightning CSS and its native packages.

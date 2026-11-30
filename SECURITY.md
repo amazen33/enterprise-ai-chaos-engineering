@@ -6,7 +6,7 @@ The shipped prototype is a static browser app that displays local scenario data 
 
 - Keep credentials out of source, builds, and logs. Git ignores local `.env*` files except the credential-free template. A future server-side integration should obtain `GEMINI_API_KEY` through a server secret store and avoid Vite client environment variables and build-time substitution for credentials.
 - The build workflow uses dependency integrity data from the npm lockfile, pinned GitHub Actions, and a read-only repository token. It provides no application credentials to pull-request code. Review dependency advisories and third-party notices before release.
-- Application text is rendered as React text. SVG export escapes text fields and embeds no scripts, event handlers, external resources, or untrusted markup. Sample poll state remains in memory.
+- Application text is rendered as React text. SVG export escapes text fields and embeds no scripts, event handlers, external resources, or untrusted markup.
 
 ## Required invariants for a future execution environment
 

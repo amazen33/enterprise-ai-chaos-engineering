@@ -6,9 +6,7 @@ import {
 } from './utils/chaosEngine';
 import { Header } from './components/Header';
 import { FailureDiagramSection } from './components/FailureDiagramSection';
-import { VisualAndPostReview } from './components/VisualAndPostReview';
 import { LifecycleAndGatesSection } from './components/LifecycleAndGatesSection';
-import { PostDraftAndPoll } from './components/PostDraftAndPoll';
 
 export default function App() {
   const [selectedDomain, setSelectedDomain] = useState<DomainId>('security');
@@ -46,28 +44,18 @@ export default function App() {
           snapshot={snapshot}
         />
 
-        <VisualAndPostReview />
-
         <LifecycleAndGatesSection snapshot={snapshot} />
-
-        <PostDraftAndPoll />
       </main>
 
       <footer className="border-t border-slate-200 bg-slate-50 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <span>ChaosAI Architecture · Enterprise AI Failure-Mode Blueprint</span>
+          <span>ChaosAI Architecture · Enterprise AI Failure-Mode Model</span>
           <div className="flex flex-wrap justify-center items-center gap-x-6 gap-y-2">
             <a href="#failure-diagram" className="hover:text-slate-900 transition-colors">
               Failure Diagram
             </a>
-            <a href="#visual-review" className="hover:text-slate-900 transition-colors">
-              Visual Review
-            </a>
             <a href="#lifecycle-gates" className="hover:text-slate-900 transition-colors">
               Lifecycle &amp; Gates
-            </a>
-            <a href="#post-draft" className="hover:text-slate-900 transition-colors">
-              Post Draft
             </a>
           </div>
         </div>

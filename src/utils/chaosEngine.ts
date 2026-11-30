@@ -60,40 +60,6 @@ export function computeSimulationSnapshot(scenarioId: string | null): Simulation
   };
 }
 
-export interface PollOption {
-  id: 'infra' | 'llm_rag' | 'security';
-  label: string;
-  votes: number;
-}
-
-export function calculatePollPercentages(
-  options: PollOption[]
-): Array<PollOption & { percentage: number }> {
-  const total = options.reduce((sum, option) => sum + Math.max(0, option.votes), 0);
-  if (total === 0) {
-    return options.map((option) => ({ ...option, percentage: 0 }));
-  }
-
-  const raw = options.map((option) => (Math.max(0, option.votes) / total) * 100);
-  const floored = raw.map((val) => Math.floor(val));
-  let remainder = 100 - floored.reduce((a, b) => a + b, 0);
-
-  const rankedIndices = raw
-    .map((val, idx) => ({ idx, frac: val - Math.floor(val) }))
-    .sort((a, b) => b.frac - a.frac)
-    .map((entry) => entry.idx);
-
-  for (let i = 0; i < rankedIndices.length && remainder > 0; i++) {
-    floored[rankedIndices[i]] += 1;
-    remainder -= 1;
-  }
-
-  return options.map((option, index) => ({
-    ...option,
-    percentage: floored[index],
-  }));
-}
-
 function escapeXml(value: string): string {
   return value
     .replaceAll('&', '&amp;')

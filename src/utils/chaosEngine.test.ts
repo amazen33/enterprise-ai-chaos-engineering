@@ -11,11 +11,9 @@ import {
 } from '../data/chaosModel';
 import {
   buildStandaloneDiagramSvg,
-  calculatePollPercentages,
   computeSimulationSnapshot,
   getDomainFaults,
   getEdgeCoordinates,
-  type PollOption,
 } from './chaosEngine';
 
 test('nominal view shows the complete reference topology without evaluating gates', () => {
@@ -149,21 +147,6 @@ test('business and security validation has its own evidence stage', () => {
   assert.deepEqual(LIFECYCLE_STEPS.map(({ step }) => step), [1, 2, 3, 4, 5, 6, 7]);
   assert.equal(LIFECYCLE_STEPS[5].title, 'Verify Business & Security Invariants');
   assert.equal(LIFECYCLE_STEPS[5].modelCoverage, 'Requires execution');
-});
-
-function poll(votes: [number, number, number]): PollOption[] {
-  const options: PollOption['id'][] = ['infra', 'llm_rag', 'security'];
-  return options.map((id, index) => ({ id, label: id, votes: votes[index] }));
-}
-
-test('poll percentages allocate rounding remainder deterministically and sum to 100', () => {
-  assert.deepEqual(calculatePollPercentages(poll([1, 1, 1])).map(({ percentage }) => percentage), [34, 33, 33]);
-  assert.deepEqual(calculatePollPercentages(poll([14, 19, 24])).map(({ percentage }) => percentage), [25, 33, 42]);
-});
-
-test('empty and zero-vote polls never divide by zero', () => {
-  assert.deepEqual(calculatePollPercentages([]), []);
-  assert.deepEqual(calculatePollPercentages(poll([0, 0, 0])).map(({ percentage }) => percentage), [0, 0, 0]);
 });
 
 test('standalone SVG carries scenario context, escaped labels, planes, and consistent edge status', () => {

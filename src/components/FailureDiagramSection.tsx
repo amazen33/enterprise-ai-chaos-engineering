@@ -55,17 +55,13 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
   return (
     <section id="failure-diagram" className="pt-7 pb-12 border-b border-slate-200 bg-slate-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Editorial Hero Intro */}
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 pb-6">
           <div className="max-w-3xl">
-            <p className="text-xs font-medium text-slate-500 mb-2">
-              Enterprise AI Architecture · 5 Failure Domains · Interactive Chaos Blueprint
-            </p>
             <h1
               className="font-bold tracking-tight text-slate-900 leading-[1.12] [text-wrap:balance]"
               style={{ fontSize: 'clamp(1.875rem, 3.1vw, 2.75rem)' }}
             >
-              Failure-Mode Architecture Diagram &amp; Post Review
+              Enterprise AI Failure-Mode Model
             </h1>
             <p className="mt-2.5 text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
               Explore modeled failures across application services, AI inference, authorization, and delivery.

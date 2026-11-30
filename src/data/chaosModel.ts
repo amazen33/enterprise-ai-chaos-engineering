@@ -84,14 +84,6 @@ export interface ToolingItem {
   layer: string;
 }
 
-export interface ReviewFinding {
-  id: string;
-  severity: 'Critical' | 'Architectural' | 'Clarity';
-  area: string;
-  finding: string;
-  recommendation: string;
-}
-
 export const ARCHITECTURE_PLANES = [
   { id: 'edge', label: '01 · EDGE & INGRESS', x: 24, y: 24, w: 180, h: 406 },
   { id: 'application', label: '02 · APPLICATION & ORCHESTRATION', x: 228, y: 24, w: 298, h: 406 },
@@ -930,72 +922,5 @@ export const TOOLING_ECOSYSTEM: ToolingItem[] = [
     license: 'AGPLv3',
     role: 'Correlated structured security logs and distributed trace inspection during fault windows.',
     layer: 'Logs & Distributed Traces',
-  },
-];
-
-export const INFOGRAPHIC_REVIEW_FINDINGS: ReviewFinding[] = [
-  {
-    id: 'rev_typos',
-    severity: 'Critical',
-    area: 'Heading Typo',
-    finding:
-      'The title uses "FAILRE" where it should say "FAILURE".',
-    recommendation:
-      'Keep technical labels editable and check their spelling before publishing.',
-  },
-  {
-    id: 'rev_missing_p5',
-    severity: 'Critical',
-    area: 'Omitted Section 5 (Delivery & Deployment)',
-    finding:
-      'The four failure-domain cards omit delivery and deployment resilience.',
-    recommendation:
-      'Include all 5 pillars explicitly in the failure-mode technical diagram, showing interrupted Kubernetes rollouts and CI/CD rollback gates.',
-  },
-  {
-    id: 'rev_lifecycle',
-    severity: 'Architectural',
-    area: 'Lifecycle Collapsed to 6 Steps',
-    finding:
-      'The post defines a 7-step lifecycle where Step 6 ("Verify business and security invariants") is distinct from SLO/RTO validation. The graphic merges or drops Step 6.',
-    recommendation:
-      'Preserve Step 6 explicitly as an invariant gate so zero-duplicate transactions and fail-closed authorization remain non-negotiable.',
-  },
-  {
-    id: 'rev_topology',
-    severity: 'Architectural',
-    area: 'Flattened Architecture Topology',
-    finding:
-      'The overview omits the Authorization Engine and groups monitoring with the data plane. Readers cannot identify where protected operations are authorized.',
-    recommendation:
-      'Separate the six architecture planes shown in the interactive diagram above.',
-  },
-  {
-    id: 'rev_feed_clarity',
-    severity: 'Clarity',
-    area: 'Small Lifecycle Labels',
-    finding:
-      'The lifecycle labels have to compete for space with a topology and a domain grid. At feed size, the small labels are easy to miss.',
-    recommendation:
-      'Pair a clean, distraction-free architectural hero image (Slide 1 / Cover) with a high-contrast vector failure-mode diagram (Slide 2 / Carousel) for maximum readability.',
-  },
-];
-
-export const POST_COPY_REVIEW = [
-  {
-    aspect: 'Opening Hook',
-    assessment: 'Strong contrast ("works perfectly… until something fails") immediately frames the gap between happy-path testing and production chaos.',
-  },
-  {
-    aspect: 'Technical Depth & Stack Credibility',
-    assessment: 'Naming Java 21, Spring AI, FastAPI, vLLM, Kafka, and Vector DBs grounds the post in real enterprise polyglot architectures rather than abstract hype.',
-  },
-  {
-    aspect: 'Standout Thesis ("Fail-Closed")',
-    assessment: 'The security callout ("Failing open must never become a fallback for security authorization") is the sharpest insight and deserves visual spotlighting.',
-  },
-  {
-    aspect: 'LinkedIn Scannability Tip',
-    assessment: 'Consider tightening Sections 1–5 with bold sub-labels or splitting the post + technical diagram into a 2-slide visual carousel so mobile readers scan without wall-of-text fatigue.',
   },
 ];

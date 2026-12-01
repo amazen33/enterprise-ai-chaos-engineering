@@ -6,6 +6,8 @@
 
 Select a scenario to inspect the affected nodes and dependency paths, proposed experiment method, resilience mechanism, invariant, and illustrative metrics. The diagram starts in the nominal model state and can be downloaded as a standalone SVG.
 
+The [attested enclave sequence](https://chaos.amazen33.dev/#attested-enclave) illustrates a quote-bound TLS key, encrypted client-to-enclave streaming, and a separate asynchronous safety pipeline for TEE-redacted telemetry.
+
 ## Implementation scope
 
 The React and TypeScript app projects pre-authored scenario data onto a reference topology. Selecting a scenario runs no experiment, deploys no infrastructure, and sends no requests to an AI API. Metrics, recovery times, and targets are illustrative. An **EXPECTED PASS** records an authored hypothesis. **NOT EVALUATED** means the model makes no pass claim for that gate. Runtime evidence is unavailable in this release.

@@ -28,6 +28,12 @@ export const Header: React.FC<HeaderProps> = ({ onExportSvg }) => {
             Failure Diagram
           </a>
           <a
+            href="#attested-enclave"
+            className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+          >
+            Attested Enclave
+          </a>
+          <a
             href="#lifecycle-gates"
             className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
           >

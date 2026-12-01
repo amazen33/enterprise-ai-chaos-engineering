@@ -1,5 +1,5 @@
 import React from 'react';
-import { Download, Github } from 'lucide-react';
+import { ArrowLeft, Download, Github } from 'lucide-react';
 
 interface HeaderProps {
   onExportSvg: () => void;
@@ -10,12 +10,23 @@ export const Header: React.FC<HeaderProps> = ({ onExportSvg }) => {
     <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-40 focus:top-2 focus:left-2 focus:bg-white focus:p-2">Skip to main content</a>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 flex items-center justify-between gap-2 lg:gap-4 xl:gap-8">
-        <a
-          href="#top"
-          className="text-sm sm:text-lg font-bold tracking-tight text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700"
-        >
-          ChaosAI Architecture
-        </a>
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <a
+            href="https://amazen33.dev/"
+            aria-label="Back to portfolio"
+            title="Back to portfolio"
+            className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 xl:px-3"
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            <span className="hidden xl:inline">Portfolio</span>
+          </a>
+          <a
+            href="#top"
+            className="min-w-0 text-sm font-bold leading-tight tracking-tight text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700 sm:text-lg"
+          >
+            ChaosAI Architecture
+          </a>
+        </div>
 
         <nav
           aria-label="Primary Navigation"

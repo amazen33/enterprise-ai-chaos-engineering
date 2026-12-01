@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
-import type { DomainId } from './data/chaosModel';
+import { FAULT_SCENARIOS, type DomainId } from './data/chaosModel';
 import {
   buildStandaloneDiagramSvg,
   computeSimulationSnapshot,
 } from './utils/chaosEngine';
 import { Header } from './components/Header';
 import { FailureDiagramSection } from './components/FailureDiagramSection';
+import { AgenticArchitectureSection } from './components/AgenticArchitectureSection';
 import { AttestedEnclaveSection } from './components/AttestedEnclaveSection';
 import { LifecycleAndGatesSection } from './components/LifecycleAndGatesSection';
 
@@ -17,6 +18,14 @@ export default function App() {
     () => computeSimulationSnapshot(selectedFaultId),
     [selectedFaultId]
   );
+
+  const handleExploreScenario = (id: string) => {
+    const scenario = FAULT_SCENARIOS.find((fault) => fault.id === id);
+    if (scenario) {
+      setSelectedDomain(scenario.domainId);
+      setSelectedFaultId(scenario.id);
+    }
+  };
 
   const handleExportSvg = () => {
     const svgContent = buildStandaloneDiagramSvg(selectedFaultId);
@@ -45,6 +54,8 @@ export default function App() {
           snapshot={snapshot}
         />
 
+        <AgenticArchitectureSection onExploreScenario={handleExploreScenario} />
+
         <AttestedEnclaveSection />
 
         <LifecycleAndGatesSection snapshot={snapshot} />
@@ -56,6 +67,9 @@ export default function App() {
           <div className="flex flex-wrap justify-center items-center gap-x-6 gap-y-2">
             <a href="#failure-diagram" className="hover:text-slate-900 transition-colors">
               Failure Diagram
+            </a>
+            <a href="#agentic-architecture" className="hover:text-slate-900 transition-colors">
+              Agentic AI
             </a>
             <a href="#attested-enclave" className="hover:text-slate-900 transition-colors">
               Attested Enclave

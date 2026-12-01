@@ -6,6 +6,8 @@
 
 Select a scenario to inspect the affected nodes and dependency paths, proposed experiment method, resilience mechanism, invariant, and illustrative metrics. The diagram starts in the nominal model state and can be downloaded as a standalone SVG.
 
+The [agentic AI architecture diagrams](https://chaos.amazen33.dev/#agentic-architecture) explain how MCP complements enterprise APIs and how inference, harness, and governance responsibilities connect to the modeled failure scenarios.
+
 The [attested enclave sequence](https://chaos.amazen33.dev/#attested-enclave) illustrates a quote-bound TLS key, encrypted client-to-enclave streaming, and a separate asynchronous safety pipeline for TEE-redacted telemetry.
 
 ## Implementation scope

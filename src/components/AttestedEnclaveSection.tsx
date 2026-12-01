@@ -1,14 +1,6 @@
-import { useState } from 'react';
-import { Play, Square } from 'lucide-react';
-
-const sequenceUrl = `${import.meta.env.BASE_URL}media/attested-ai-loop-hd.gif`;
-const previewUrl = `${import.meta.env.BASE_URL}media/attested-ai-loop-preview.png`;
+import { AnimatedDiagram } from './AnimatedDiagram';
 
 export function AttestedEnclaveSection() {
-  const [isPlaying, setIsPlaying] = useState(
-    () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-
   return (
     <section
       id="attested-enclave"
@@ -25,44 +17,17 @@ export function AttestedEnclaveSection() {
           inside the trusted execution environment (TEE) reaches a separate asynchronous safety pipeline.
         </p>
 
-        <figure className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-          <div
-            role="region"
-            aria-label="Scrollable attested enclave diagram"
-            tabIndex={0}
-            className="overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-700"
-          >
-            <img
-              id="attested-enclave-diagram"
-              src={isPlaying ? sequenceUrl : previewUrl}
-              alt="Sequence diagram showing a nonce challenge, a hardware quote bound to the TLS key, an encrypted prompt and response, and redacted telemetry sent to an asynchronous safety pipeline."
-              width={1920}
-              height={1080}
-              loading="lazy"
-              className="block h-auto w-full min-w-2xl"
-            />
-          </div>
-          <figcaption className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 py-3">
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                aria-controls="attested-enclave-diagram"
-                onClick={() => setIsPlaying((playing) => !playing)}
-                className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 cursor-pointer"
-              >
-                {isPlaying ? <Square className="size-4" aria-hidden="true" /> : <Play className="size-4" aria-hidden="true" />}
-                {isPlaying ? 'Stop animation' : 'Play animation'}
-              </button>
-              <a
-                href={sequenceUrl}
-                className="rounded-sm text-sm font-medium text-slate-700 hover:text-slate-900 hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-              >
-                Open GIF
-              </a>
-            </div>
-            <span className="text-sm text-slate-600">6-second loop</span>
-          </figcaption>
-        </figure>
+        <AnimatedDiagram
+          id="attested-enclave-diagram"
+          label="Scrollable attested enclave diagram"
+          alt="Sequence diagram showing a nonce challenge, a hardware quote bound to the TLS key, an encrypted prompt and response, and redacted telemetry sent to an asynchronous safety pipeline."
+          gif="attested-ai-loop-hd.gif"
+          preview="attested-ai-loop-preview.png"
+          width={1920}
+          height={1080}
+          loopLabel="6-second loop"
+          autoPlay
+        />
 
         <ol className="mt-6 grid list-decimal gap-x-9 gap-y-4 pl-5 text-sm leading-relaxed text-slate-600 marker:font-semibold marker:text-slate-800 sm:grid-cols-2 lg:grid-cols-4">
           <li>

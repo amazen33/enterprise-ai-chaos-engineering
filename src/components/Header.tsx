@@ -9,7 +9,7 @@ export const Header: React.FC<HeaderProps> = ({ onExportSvg }) => {
   return (
     <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-40 focus:top-2 focus:left-2 focus:bg-white focus:p-2">Skip to main content</a>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 flex items-center justify-between gap-2 lg:gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 flex items-center justify-between gap-2 lg:gap-4 xl:gap-8">
         <a
           href="#top"
           className="text-sm sm:text-lg font-bold tracking-tight text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700"
@@ -19,13 +19,19 @@ export const Header: React.FC<HeaderProps> = ({ onExportSvg }) => {
 
         <nav
           aria-label="Primary Navigation"
-          className="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-600"
+          className="hidden lg:flex items-center gap-4 xl:gap-7 text-sm font-medium text-slate-600"
         >
           <a
             href="#failure-diagram"
             className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
           >
             Failure Diagram
+          </a>
+          <a
+            href="#agentic-architecture"
+            className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+          >
+            Agentic AI
           </a>
           <a
             href="#attested-enclave"

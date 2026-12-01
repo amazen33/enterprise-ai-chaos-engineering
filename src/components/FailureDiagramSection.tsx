@@ -53,7 +53,7 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
   };
 
   return (
-    <section id="failure-diagram" className="pt-7 pb-12 border-b border-slate-200 bg-slate-50">
+    <section id="failure-diagram" className="scroll-mt-20 pt-7 pb-12 border-b border-slate-200 bg-slate-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 pb-6">
           <div className="max-w-3xl">

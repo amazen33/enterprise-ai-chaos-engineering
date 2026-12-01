@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Play, Square } from 'lucide-react';
 
-const sequenceUrl = `${import.meta.env.BASE_URL}media/attested-ai-loop.gif`;
+const sequenceUrl = `${import.meta.env.BASE_URL}media/attested-ai-loop-hd.gif`;
 const previewUrl = `${import.meta.env.BASE_URL}media/attested-ai-loop-preview.png`;
 
 export function AttestedEnclaveSection() {
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(
+    () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
 
   return (
     <section
@@ -34,8 +36,8 @@ export function AttestedEnclaveSection() {
               id="attested-enclave-diagram"
               src={isPlaying ? sequenceUrl : previewUrl}
               alt="Sequence diagram showing a nonce challenge, a hardware quote bound to the TLS key, an encrypted prompt and response, and redacted telemetry sent to an asynchronous safety pipeline."
-              width={1280}
-              height={720}
+              width={1920}
+              height={1080}
               loading="lazy"
               className="block h-auto w-full min-w-2xl"
             />

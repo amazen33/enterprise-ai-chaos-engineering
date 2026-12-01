@@ -38,11 +38,12 @@ export function AgenticArchitectureSection({ onExploreScenario }: AgenticArchite
               id="mcp-and-enterprise-apis-diagram"
               label="Scrollable MCP and enterprise APIs diagram"
               alt="An AI host uses an MCP client to reach a server that exposes tools, resources, and prompts backed by enterprise services. Identity, validation, audit, and approvals span the boundaries."
-              gif="mcp-and-enterprise-apis.gif"
+              gif="mcp-and-enterprise-apis-hd.gif"
               preview="mcp-and-enterprise-apis-preview.png"
-              width={1600}
-              height={945}
+              width={2240}
+              height={1323}
               loopLabel="4.2-second loop"
+              autoPlay
             />
 
             <div className="mt-5 max-w-4xl space-y-3 text-sm leading-relaxed text-slate-700">
@@ -83,11 +84,12 @@ export function AgenticArchitectureSection({ onExploreScenario }: AgenticArchite
               id="inference-harness-governance-diagram"
               label="Scrollable inference, harness, and governance diagram"
               alt="The agent harness assembles context and invokes inference. The model proposes a tool call, the harness dispatches it after policy checks, and the result returns as an observation for the next step."
-              gif="inference-harness-governance.gif"
+              gif="inference-harness-governance-hd.gif"
               preview="inference-harness-governance-preview.png"
-              width={1600}
-              height={945}
+              width={2240}
+              height={1323}
               loopLabel="4.2-second loop"
+              autoPlay
             />
 
             <div className="mt-5 max-w-4xl space-y-3 text-sm leading-relaxed text-slate-700">

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { FAULT_SCENARIOS, type DomainId } from './data/chaosModel';
 import {
   buildStandaloneDiagramSvg,
@@ -13,6 +13,13 @@ import { LifecycleAndGatesSection } from './components/LifecycleAndGatesSection'
 export default function App() {
   const [selectedDomain, setSelectedDomain] = useState<DomainId>('security');
   const [selectedFaultId, setSelectedFaultId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const sectionId = window.location.hash.slice(1);
+    if (sectionId) {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'instant' });
+    }
+  }, []);
 
   const snapshot = useMemo(
     () => computeSimulationSnapshot(selectedFaultId),

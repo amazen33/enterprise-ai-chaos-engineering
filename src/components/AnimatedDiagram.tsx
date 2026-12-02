@@ -5,30 +5,29 @@ interface AnimatedDiagramProps {
   id: string;
   label: string;
   alt: string;
+  animation: string;
   gif: string;
   preview: string;
   width: number;
   height: number;
   loopLabel: string;
-  autoPlay?: boolean;
 }
 
 export function AnimatedDiagram({
   id,
   label,
   alt,
+  animation,
   gif,
   preview,
   width,
   height,
   loopLabel,
-  autoPlay = false,
 }: AnimatedDiagramProps) {
   const [isPlaying, setIsPlaying] = useState(
-    () => autoPlay && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
-  const sequenceUrl = `${import.meta.env.BASE_URL}media/${gif}`;
-  const previewUrl = `${import.meta.env.BASE_URL}media/${preview}`;
+  const mediaPath = `${import.meta.env.BASE_URL}media/`;
 
   return (
     <figure className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
@@ -40,11 +39,12 @@ export function AnimatedDiagram({
       >
         <img
           id={id}
-          src={isPlaying ? sequenceUrl : previewUrl}
+          src={`${mediaPath}${isPlaying ? animation : preview}`}
           alt={alt}
           width={width}
           height={height}
           loading="lazy"
+          decoding="async"
           className="block h-auto w-full min-w-2xl"
         />
       </div>
@@ -60,10 +60,10 @@ export function AnimatedDiagram({
             {isPlaying ? 'Stop animation' : 'Play animation'}
           </button>
           <a
-            href={sequenceUrl}
+            href={`${mediaPath}${gif}`}
             className="rounded-sm text-sm font-medium text-slate-700 hover:text-slate-900 hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
           >
-            Open GIF
+            Open full-size GIF
           </a>
         </div>
         <span className="text-sm text-slate-600">{loopLabel}</span>

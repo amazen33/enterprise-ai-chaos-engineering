@@ -9,7 +9,7 @@ export const Header: React.FC<HeaderProps> = ({ onExportSvg }) => {
   return (
     <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-40 focus:top-2 focus:left-2 focus:bg-white focus:p-2">Skip to main content</a>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 flex items-center justify-between gap-2 lg:gap-4 xl:gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 flex flex-wrap items-center justify-between gap-x-2 lg:flex-nowrap lg:gap-4 xl:gap-8">
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <a
             href="https://amazen33.dev/"
@@ -30,7 +30,7 @@ export const Header: React.FC<HeaderProps> = ({ onExportSvg }) => {
 
         <nav
           aria-label="Primary Navigation"
-          className="hidden lg:flex items-center gap-4 xl:gap-7 text-sm font-medium text-slate-600"
+          className="order-last flex w-full items-center gap-4 overflow-x-auto border-t border-slate-100 py-2 text-xs font-medium text-slate-600 lg:order-none lg:w-auto lg:overflow-visible lg:border-0 lg:py-0 lg:text-sm xl:gap-7"
         >
           <a
             href="#failure-diagram"

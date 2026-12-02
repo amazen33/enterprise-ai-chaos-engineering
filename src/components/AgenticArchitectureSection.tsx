@@ -11,19 +11,20 @@ export function AgenticArchitectureSection({ onExploreScenario }: AgenticArchite
     <section
       id="agentic-architecture"
       aria-labelledby="agentic-architecture-title"
-      className="scroll-mt-20 border-b border-slate-200 bg-slate-50 py-12 sm:py-16"
+      className="scroll-mt-28 border-b border-slate-200 bg-slate-50 py-12 sm:py-16 lg:scroll-mt-20"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <h2 id="agentic-architecture-title" className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
           Agentic AI Architecture
         </h2>
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600 sm:text-base">
-          These reference diagrams show how agent requests move through an enterprise platform.
-          Use the linked failure scenarios to inspect the expected response to an outage or an untrusted tool result.
+          Follow a request from the AI host to enterprise services, then trace how the harness handles
+          proposed actions and tool results. Open a modeled scenario to inspect its blast radius and the
+          invariant you would verify in a real experiment.
         </p>
 
         <div className="mt-8 space-y-10">
-          <article id="mcp-and-enterprise-apis" aria-labelledby="mcp-and-enterprise-apis-title" className="scroll-mt-20">
+          <article id="mcp-and-enterprise-apis" aria-labelledby="mcp-and-enterprise-apis-title" className="scroll-mt-28 lg:scroll-mt-20">
             <h3 id="mcp-and-enterprise-apis-title" className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
               MCP and enterprise APIs
             </h3>
@@ -38,38 +39,43 @@ export function AgenticArchitectureSection({ onExploreScenario }: AgenticArchite
               id="mcp-and-enterprise-apis-diagram"
               label="Scrollable MCP and enterprise APIs diagram"
               alt="An AI host uses an MCP client to reach a server that exposes tools, resources, and prompts backed by enterprise services. Identity, validation, audit, and approvals span the boundaries."
-              gif="mcp-and-enterprise-apis-hd.gif"
-              preview="mcp-and-enterprise-apis-preview.png"
-              width={2240}
-              height={1323}
+              animation="post-1-mcp-apis-architecture.webp"
+              gif="post-1-mcp-apis-architecture.gif"
+              preview="post-1-mcp-apis-architecture-preview.webp"
+              width={1600}
+              height={900}
               loopLabel="4.2-second loop"
-              autoPlay
             />
 
             <div className="mt-5 max-w-4xl space-y-3 text-sm leading-relaxed text-slate-700">
               <p>
-                In the banking example, an MCP tool can call the transaction API for the last five
-                transactions. Enterprise services enforce identity, permissions, input validation, and
-                business rules. Sensitive operations can require approval, and retried writes need a
-                way to prevent duplicate effects.
+                In the banking example, the backend authorizes the read for the authenticated customer
+                and enforces account ownership. Sensitive writes also need business checks and any
+                required approval. A retried write needs durable idempotency at the service boundary.
               </p>
               <p>
-                The July 28, 2026 MCP revision removed protocol-level sessions from Streamable HTTP.
-                Applications still manage workflow state, identity propagation, and request correlation.{' '}
-                <a href="https://blog.modelcontextprotocol.io/posts/2026-07-28/" className={scenarioLinkClass}>
-                  MCP release notes
+                Each request under the July 2026 MCP core carries the context the server needs to interpret it.
+                Applications still own workflow state, identity propagation, and request correlation.{' '}
+                <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic" className={scenarioLinkClass}>
+                  MCP specification
                 </a>
               </p>
-              <p>
+            </div>
+            <div className="mt-5 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm leading-relaxed text-slate-700">
+              <h4 className="font-semibold text-slate-900">Verify the authorization boundary</h4>
+              <p className="mt-1">
+                A protected tool needs an explicit allow from policy. In a real test, correlate the policy decision
+                with the tool-dispatch trace and independently confirm zero protected state changes when authorization is unavailable.
+              </p>
+              <p className="mt-2">
                 <a href="#failure-diagram" onClick={() => onExploreScenario('sec_authz_outage')} className={scenarioLinkClass}>
-                  Explore the fail-closed authorization outage
+                  Model an authorization outage
                 </a>
-                {' '}to see how the lab models tool dispatch when policy cannot supply an explicit allow.
               </p>
             </div>
           </article>
 
-          <article id="inference-harness-governance" aria-labelledby="inference-harness-governance-title" className="scroll-mt-20 border-t border-slate-200 pt-10">
+          <article id="inference-harness-governance" aria-labelledby="inference-harness-governance-title" className="scroll-mt-28 border-t border-slate-200 pt-10 lg:scroll-mt-20">
             <h3 id="inference-harness-governance-title" className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
               Inference, harness, and governance
             </h3>
@@ -84,24 +90,30 @@ export function AgenticArchitectureSection({ onExploreScenario }: AgenticArchite
               id="inference-harness-governance-diagram"
               label="Scrollable inference, harness, and governance diagram"
               alt="The agent harness assembles context and invokes inference. The model proposes a tool call, the harness dispatches it after policy checks, and the result returns as an observation for the next step."
-              gif="inference-harness-governance-hd.gif"
-              preview="inference-harness-governance-preview.png"
-              width={2240}
-              height={1323}
+              animation="post-2-inference-harness-governance.webp"
+              gif="post-2-inference-harness-governance.gif"
+              preview="post-2-inference-harness-governance-preview.webp"
+              width={1600}
+              height={945}
               loopLabel="4.2-second loop"
-              autoPlay
             />
 
-            <div className="mt-5 max-w-4xl space-y-3 text-sm leading-relaxed text-slate-700">
-              <p>
-                Trust checks apply in both directions. Validate the tool request before execution.
-                Treat tool observations as untrusted data. Check their provenance, schema, and content before
-                admitting them to the model’s context. Re-evaluate access before subsequent sensitive actions.
+            <div className="mt-5 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm leading-relaxed text-slate-700">
+              <h4 className="font-semibold text-slate-900">Verify both directions of the tool boundary</h4>
+              <p className="mt-1">
+                Validate proposed tool arguments and authorize each sensitive action. Check the provenance, schema,
+                and content of returned observations before admitting them as untrusted context. When a write is interrupted,
+                reconcile its durable outcome before replaying it so recovery cannot duplicate the side effect.
               </p>
-              <ul className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Related harness failure scenarios">
+              <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-2" aria-label="Related harness failure scenarios">
                 <li>
                   <a href="#failure-diagram" onClick={() => onExploreScenario('ai_vllm_unavailable')} className={scenarioLinkClass}>
                     vLLM inference outage
+                  </a>
+                </li>
+                <li>
+                  <a href="#failure-diagram" onClick={() => onExploreScenario('ai_malformed_llm')} className={scenarioLinkClass}>
+                    Invalid model output
                   </a>
                 </li>
                 <li>

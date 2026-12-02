@@ -15,7 +15,7 @@ export const LifecycleAndGatesSection: React.FC<LifecycleAndGatesSectionProps> =
   snapshot,
 }) => {
   return (
-    <section id="lifecycle-gates" className="py-16 border-b border-slate-200 bg-slate-50">
+    <section id="lifecycle-gates" className="scroll-mt-28 border-b border-slate-200 bg-slate-50 py-16 lg:scroll-mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
         {/* 7-Step Disciplined Lifecycle */}
         <div>

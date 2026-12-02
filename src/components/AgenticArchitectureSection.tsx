@@ -22,6 +22,9 @@ export function AgenticArchitectureSection({ onExploreScenario }: AgenticArchite
           proposed actions and tool results. Open a modeled scenario to inspect its blast radius and the
           invariant you would verify in a real experiment.
         </p>
+        <a href="#inference-harness-governance" className={`mt-3 inline-block text-sm ${scenarioLinkClass}`}>
+          Jump to the inference, harness, and governance diagram
+        </a>
 
         <div className="mt-8 space-y-10">
           <article id="mcp-and-enterprise-apis" aria-labelledby="mcp-and-enterprise-apis-title" className="scroll-mt-28 lg:scroll-mt-20">
@@ -83,18 +86,18 @@ export function AgenticArchitectureSection({ onExploreScenario }: AgenticArchite
               Inference executes the model and generates text or a proposed tool call. The harness
               assembles context, maintains task state, and coordinates execution and recovery.
               Governance evaluates each sensitive action against the authenticated identity, delegated
-              permissions, and resource policy before the harness dispatches it.
+              permissions, resource policy, and any required approval for that action before the harness dispatches it.
             </p>
 
             <AnimatedDiagram
               id="inference-harness-governance-diagram"
               label="Scrollable inference, harness, and governance diagram"
-              alt="The agent harness assembles context and invokes inference. The model proposes a tool call, the harness dispatches it after policy checks, and the result returns as an observation for the next step."
-              animation="post-2-inference-harness-governance.webp"
-              gif="post-2-inference-harness-governance.gif"
-              preview="post-2-inference-harness-governance-preview.webp"
+              alt="The model proposes actions and the harness coordinates execution. Enterprise governance spans both layers and enforces identity-bound authorization, action-bound approval, validation of untrusted tool outputs, and continuous authorization and audit."
+              animation="inference-harness-governance-v2.webp"
+              gif="inference-harness-governance-v2.gif"
+              preview="inference-harness-governance-v2-preview.webp"
               width={1600}
-              height={945}
+              height={900}
               loopLabel="4.2-second loop"
             />
 

@@ -61,11 +61,12 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
               className="font-bold tracking-tight text-slate-900 leading-[1.12] [text-wrap:balance]"
               style={{ fontSize: 'clamp(1.875rem, 3.1vw, 2.75rem)' }}
             >
-              Enterprise AI Failure-Mode Model
+              Enterprise AI Failure-Mode Modeling &amp; Resilience Engineering
             </h1>
             <p className="mt-2.5 text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
-              Explore modeled failures across application services, AI inference, authorization, and delivery.
-              Each scenario shows its expected blast radius and resilience outcomes.
+              Explore {FAULT_SCENARIOS.length} modeled failure scenarios grouped into {FAILURE_DOMAINS.length}{' '}
+              resilience domains. The interactive topology shows each scenario’s expected blast radius and
+              recovery across {ARCHITECTURE_PLANES.length} architecture planes.
             </p>
           </div>
 
@@ -82,10 +83,50 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
           </div>
         </div>
 
-        <p className="mb-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm text-blue-950">
-          <strong>Simulation only.</strong> Selecting a scenario updates the diagram from predefined data.
-          Tools, thresholds, and metrics are illustrative. This prototype runs no experiments and collects no telemetry.
-        </p>
+        <div className="mb-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm leading-relaxed text-blue-950">
+          <p>
+            <strong>Modeling prototype.</strong> The browser lab builds on the v0.1.0 release. It renders
+            predefined scenarios and illustrative metrics. Infrastructure fault injection and runtime telemetry
+            are planned for isolated experiments.
+          </p>
+          <div className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
+            <a href="#lifecycle-gates" className="font-semibold underline underline-offset-2">
+              Experiment methodology
+            </a>
+            <a href="#experiment-roadmap" className="font-semibold underline underline-offset-2">
+              Experiment roadmap
+            </a>
+          </div>
+        </div>
+
+        <details className="mb-4 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm leading-relaxed text-slate-700">
+          <summary className="cursor-pointer font-semibold text-slate-900">Architecture coverage</summary>
+          <dl className="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+            <div>
+              <dt className="font-semibold text-slate-900">Enterprise application architecture</dt>
+              <dd>Java 21, Spring Boot, Spring Cloud Gateway, and distributed microservices.</dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-slate-900">AI infrastructure and orchestration</dt>
+              <dd>Spring AI, Python services using FastAPI or Django, vLLM, and retrieval-augmented generation.</dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-slate-900">Distributed systems</dt>
+              <dd>PostgreSQL, Redis, Kafka, vector databases, service discovery, and network dependencies.</dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-slate-900">AI security and governance</dt>
+              <dd>
+                Identity-bound authorization, action-bound approval, and fail-closed dispatch. Bidirectional
+                trust checks cover model proposals and data returned by tools, MCP servers, and retrieval.
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-slate-900">Cloud-native resilience</dt>
+              <dd>Kubernetes, delivery pipelines, observability, and proposed resilience gates.</dd>
+            </div>
+          </dl>
+        </details>
 
         {/* Domain Filter Bar */}
         <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -467,12 +508,15 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
                 <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
                     <AlertTriangle className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
-                    <span>Critical Security Principle</span>
+                    <span>Fail-closed authorization</span>
                   </div>
                   <p className="text-xs text-slate-600 leading-relaxed">
-                    Protected operations require an explicit allow decision. If authorization is unavailable,
-                    deny the operation. Explore the scenario to see the expected behavior.
+                    Protected operations require an explicit synchronous allow. Deny dispatch when authorization
+                    is unavailable. Asynchronous safety review and telemetry inform audit and response.
                   </p>
+                  <a href="#inference-harness-governance" className="inline-block text-xs font-semibold text-blue-700 underline underline-offset-2">
+                    Review approval and trust boundaries
+                  </a>
                 </div>
 
                 <button

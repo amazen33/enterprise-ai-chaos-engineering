@@ -21,14 +21,15 @@ export const LifecycleAndGatesSection: React.FC<LifecycleAndGatesSectionProps> =
         <div>
           <div className="max-w-3xl mb-8">
             <p className="text-xs font-medium text-slate-500 mb-2">
-              7-Step Experiment Methodology
+              {LIFECYCLE_STEPS.length}-Step Experiment Methodology
             </p>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 [text-wrap:balance]">
               From Controlled Experiments to Engineering Gates
             </h2>
             <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-              The lab describes hypotheses and expected outcomes. A controlled experiment is needed
-              to collect evidence and evaluate recovery and invariants independently.
+              The lab describes hypotheses and expected outcomes. In a controlled experiment, measure
+              service recovery, reconcile business records for transaction integrity, and independently
+              verify security invariants such as zero unauthorized tool dispatches.
             </p>
           </div>
 
@@ -140,6 +141,40 @@ export const LifecycleAndGatesSection: React.FC<LifecycleAndGatesSectionProps> =
             </div>
           </div>
         </div>
+
+        <section
+          id="experiment-roadmap"
+          aria-labelledby="experiment-roadmap-title"
+          tabIndex={-1}
+          className="scroll-mt-28 lg:scroll-mt-20"
+        >
+          <h3 id="experiment-roadmap-title" className="text-lg font-bold text-slate-900">
+            From modeled failures to measured experiments
+          </h3>
+          <ol className="mt-3 max-w-4xl list-decimal space-y-3 pl-5 text-sm leading-relaxed text-slate-700">
+            <li>
+              <strong className="text-slate-900">Measure an isolated write path.</strong>{' '}
+              Introduce bounded network latency with Toxiproxy between a Spring Boot service and PostgreSQL.
+              Use OpenTelemetry to measure errors, latency, and time to recover against a baseline.
+              Independently reconcile committed records with attempted writes and retries to verify
+              zero duplicate or partial writes.
+            </li>
+            <li>
+              <strong className="text-slate-900">Repeat at the Kubernetes layer.</strong>{' '}
+              Use Chaos Mesh for scoped experiments after recovery and cleanup are repeatable in the application lab.
+            </li>
+            <li>
+              <strong className="text-slate-900">Gate delivery with measured evidence.</strong>{' '}
+              Use reproducible recovery and invariant results to decide which checks can become automated CI/CD gates.
+            </li>
+          </ol>
+          <a
+            href="https://github.com/amazen33/enterprise-ai-chaos-engineering/blob/main/docs/experiment-methodology.md"
+            className="mt-3 inline-block text-sm font-semibold text-blue-700 underline underline-offset-2"
+          >
+            Experiment design and evidence requirements
+          </a>
+        </section>
       </div>
     </section>
   );

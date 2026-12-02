@@ -32,10 +32,10 @@ export function AgenticArchitectureSection({ onExploreScenario }: AgenticArchite
               MCP and enterprise APIs
             </h3>
             <p className="mt-3 max-w-4xl text-sm leading-relaxed text-slate-600 sm:text-base">
-              APIs define how systems access business capabilities. The Model Context Protocol (MCP)
-              gives AI applications a standard way to discover and use tools, resources, and prompts.
-              The host orchestrates the request, its MCP client handles protocol communication, and the
-              MCP server can delegate a tool call to an existing enterprise API.
+              Enterprise services expose business capabilities through REST, GraphQL, gRPC, and event-driven
+              interfaces. The Model Context Protocol (MCP) gives AI applications a standard way to discover and
+              use tools, resources, and prompts. The host orchestrates the request, its MCP client handles protocol
+              communication, and the MCP server can delegate work to existing enterprise services.
             </p>
 
             <AnimatedDiagram
@@ -52,16 +52,24 @@ export function AgenticArchitectureSection({ onExploreScenario }: AgenticArchite
 
             <div className="mt-5 max-w-4xl space-y-3 text-sm leading-relaxed text-slate-700">
               <p>
-                In the banking example, the backend authorizes the read for the authenticated customer
-                and enforces account ownership. Sensitive writes also need business checks and any
-                required approval. A retried write needs durable idempotency at the service boundary.
+                A banking assistant can retrieve the customer’s last five transactions through an MCP tool
+                and send permitted records to a fraud-analysis service. The backend verifies the caller’s
+                delegated access and account ownership. Sensitive writes also require transaction checks and
+                any required action-bound approval. Durable idempotency prevents duplicate effects on retry.
               </p>
               <p>
-                Each request under the July 2026 MCP core carries the context the server needs to interpret it.
-                Applications still own workflow state, identity propagation, and request correlation.{' '}
-                <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic" className={scenarioLinkClass}>
-                  MCP specification
+                The July 28, 2026 MCP revision removed protocol sessions and the MCP initialization handshake.
+                Streamable HTTP uses per-request metadata and routing headers such as <code>Mcp-Method</code> and{' '}
+                <code>Mcp-Name</code> where applicable. Applications still manage workflow state,
+                identity propagation, and request correlation.{' '}
+                <a href="https://blog.modelcontextprotocol.io/posts/2026-07-28/" className={scenarioLinkClass}>
+                  MCP release notes
                 </a>
+              </p>
+              <p>
+                At the integration boundary, scope delegated credentials to the intended service and operation.
+                Validate capability definitions, tool metadata, arguments, and results. Apply rate limits,
+                timeouts, bounded retries, and correlated traces and audit records across the full call path.
               </p>
             </div>
             <div className="mt-5 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm leading-relaxed text-slate-700">
@@ -86,7 +94,8 @@ export function AgenticArchitectureSection({ onExploreScenario }: AgenticArchite
               Inference executes the model and generates text or a proposed tool call. The harness
               assembles context, maintains task state, and coordinates execution and recovery.
               Governance evaluates each sensitive action against the authenticated identity, delegated
-              permissions, resource policy, and any required approval for that action before the harness dispatches it.
+              permissions, resource policy, and any required approval before dispatch. Enterprise services
+              execute the business operation and enforce domain rules and transaction integrity.
             </p>
 
             <AnimatedDiagram
@@ -101,12 +110,27 @@ export function AgenticArchitectureSection({ onExploreScenario }: AgenticArchite
               loopLabel="4.2-second loop"
             />
 
+            <div className="mt-6 max-w-4xl text-sm leading-relaxed text-slate-700">
+              <h4 className="font-semibold text-slate-900">The agent execution loop</h4>
+              <ol className="mt-2 list-decimal space-y-1 pl-5">
+                <li>The harness assembles instructions, state, and available tools, then calls inference.</li>
+                <li>The model generates a response or proposes a tool invocation.</li>
+                <li>Governance evaluates the proposed action. The harness dispatches an authorized invocation to the service.</li>
+                <li>The harness validates returned data before adding it to context. It repeats the loop until the task finishes or reaches a stopping condition.</li>
+              </ol>
+            </div>
+
             <div className="mt-5 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm leading-relaxed text-slate-700">
               <h4 className="font-semibold text-slate-900">Verify both directions of the tool boundary</h4>
               <p className="mt-1">
-                Validate proposed tool arguments and authorize each sensitive action. Check the provenance, schema,
-                and content of returned observations before admitting them as untrusted context. When a write is interrupted,
-                reconcile its durable outcome before replaying it so recovery cannot duplicate the side effect.
+                Bind human approval to the exact tool invocation and canonical payload, such as the destination
+                account, currency, and amount of a payment. A material change to the action or relevant business
+                state invalidates approval. Reauthorize before dispatch and obtain renewed approval when policy requires it.
+              </p>
+              <p className="mt-2">
+                Reevaluate identity, delegated permissions, resource ownership, and policy before every sensitive action
+                and audit the decision. Validate the provenance, schema, and content of tool outputs before using
+                them as context. If a write is interrupted, reconcile its durable outcome before retrying.
               </p>
               <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-2" aria-label="Related harness failure scenarios">
                 <li>
@@ -131,6 +155,36 @@ export function AgenticArchitectureSection({ onExploreScenario }: AgenticArchite
                 </li>
               </ul>
             </div>
+
+            <details className="mt-5 rounded-lg border border-slate-200 bg-white p-4 text-sm leading-relaxed text-slate-700">
+              <summary className="cursor-pointer font-semibold text-slate-900">Java-to-AI mapping</summary>
+              <dl className="mt-2 space-y-2">
+                <div>
+                  <dt className="inline font-semibold">Application artifacts and configuration</dt>{' '}
+                  <dd className="inline">correspond to model architecture, weights, and configuration.</dd>
+                </div>
+                <div>
+                  <dt className="inline font-semibold">JVM / HotSpot</dt>{' '}
+                  <dd className="inline">is analogous to inference runtime responsibilities such as decoding, KV-cache, and GPU memory management. vLLM and SGLang are examples of inference stacks.</dd>
+                </div>
+                <div>
+                  <dt className="inline font-semibold">JDK ecosystem</dt>{' '}
+                  <dd className="inline">maps to the broader stack of tokenizers, serving APIs, runtime libraries, and telemetry.</dd>
+                </div>
+                <div>
+                  <dt className="inline font-semibold">Spring Boot with a workflow engine</dt>{' '}
+                  <dd className="inline">resembles the harness layer for orchestration, state, tool routing, checkpointing, and sandbox boundaries.</dd>
+                </div>
+                <div>
+                  <dt className="inline font-semibold">IAM, Spring Security, and policy engines</dt>{' '}
+                  <dd className="inline">map to identity, authorization, and audit controls across inference, orchestration, and enterprise services.</dd>
+                </div>
+              </dl>
+              <p className="mt-2">
+                The JVM follows defined execution semantics. Model decoding can sample token probabilities.
+                Deterministic decoding can produce repeatable outputs under controlled runtime conditions.
+              </p>
+            </details>
           </article>
         </div>
       </div>

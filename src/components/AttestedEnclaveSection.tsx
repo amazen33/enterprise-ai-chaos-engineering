@@ -61,6 +61,56 @@ export function AttestedEnclaveSection() {
           </li>
         </ol>
 
+        <div className="mt-6 grid gap-5 text-sm leading-relaxed text-slate-700 lg:grid-cols-2">
+          <div>
+            <h3 className="font-semibold text-slate-900">Protect data during and after inference</h3>
+            <p className="mt-1">
+              During inference, confidential computing isolates data in use. Validating fresh attestation against
+              approved workload measurements and binding it to the TLS key lets the client verify the endpoint
+              before sending protected data. After inference, retention, storage access, and disclosure policies
+              govern interaction records and review results.
+            </p>
+          </div>
+          <div>
+            <h3 className="font-semibold text-slate-900">Zero Trust across both boundaries</h3>
+            <p className="mt-1">
+              Verify user, device, and workload identities. Enforce least-privilege access per resource and
+              reevaluate policy for sensitive operations, including review key release and output disclosure.
+              Apply these checks throughout the processing chain, including after successful attestation.
+            </p>
+            <a href="https://csrc.nist.gov/pubs/sp/800/207/final" className="mt-2 inline-block font-semibold text-blue-700 underline underline-offset-2">
+              NIST SP 800-207
+            </a>
+          </div>
+        </div>
+
+        <div className="mt-5 max-w-4xl text-sm leading-relaxed text-slate-700">
+          <h3 className="font-semibold text-slate-900">OpenAI Zero Data Retention and Private Safety Processing</h3>
+          <p className="mt-1">
+            OpenAI’s Zero Data Retention (ZDR) excludes customer content from abuse-monitoring logs for
+            eligible API usage, subject to endpoint and feature limitations. With Private Safety Processing
+            (PSP), selected records are encrypted in customer-controlled regional storage and reviewed
+            asynchronously in a hardware-attested runtime that disables human access to protected content.
+            Only predefined signals and approved metadata leave review in plaintext. Detailed findings
+            return encrypted to customer-controlled storage.
+          </p>
+          <p className="mt-2">
+            OpenAI describes its Private Inference API preview as a separate protection for data in use
+            based on confidential computing.{' '}
+            <a href="https://openai.com/business/private-intelligence/" className="font-semibold text-blue-700 underline underline-offset-2">
+              OpenAI Private Intelligence
+            </a>
+          </p>
+          <p className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
+            <a href="https://developers.openai.com/api/docs/guides/your-data" className="font-semibold text-blue-700 underline underline-offset-2">
+              OpenAI API data controls
+            </a>
+            <a href="https://developers.openai.com/api/docs/guides/private-safety-processing" className="font-semibold text-blue-700 underline underline-offset-2">
+              OpenAI Private Safety Processing
+            </a>
+          </p>
+        </div>
+
         <div className="mt-6 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm leading-relaxed text-slate-700">
           <h3 className="font-semibold text-slate-900">Evidence to collect in an implementation</h3>
           <ul className="mt-2 list-disc space-y-1 pl-5">

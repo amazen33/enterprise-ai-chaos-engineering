@@ -1,0 +1,83 @@
+import type { FaultScenario } from './chaosModel';
+import { DISPATCH_GATES, REVIEW_LIMIT, validProposal } from './governance';
+
+export const seriesScenarios: FaultScenario[] = [
+  {
+    id: 'sec_changed_approval', domainId: 'security', title: 'Approved Action Changes Before Dispatch',
+    boundary: { proposal: { ...validProposal, action: { ...validProposal.action, businessStateVersion: 'state-2' } } },
+    targetNodeId: 'agent_tools', proposedMethod: 'Compare two versions of a synthetic payment request',
+    summary: 'After approval, the destination, canonical amount or relevant account state changes before the harness resumes.',
+    blastRadiusNodes: [
+      { nodeId: 'agent_tools', status: 'fail_closed', reason: 'Withhold the changed operation.' },
+      { nodeId: 'springai', status: 'degraded', reason: 'Pause this task and request a new decision.' },
+    ],
+    affectedEdges: [{ edgeId: 'e_sai_tools', status: 'blocked' }, { edgeId: 'e_tools_mcp', status: 'blocked' }],
+    expectedMechanism: 'Invalidate the prior approval. Bind a new approval to the exact action, canonical payload and current business state. Recheck identity and policy at dispatch.',
+    invariant: 'Zero changed operations execute on stale approval, even after checkpoint recovery. Preserve the original and replacement decisions.',
+    illustrativeSignals: [{ metric: 'Dispatches on old approval', value: '0' }],
+    rtoTarget: null, expectedServiceImpact: 'Only the changed request waits for renewed approval.',
+    expectedPassGateIds: [...DISPATCH_GATES],
+  },
+  {
+    id: 'sec_mcp_contract', domainId: 'security', title: 'MCP Metadata or Resource Fails Validation',
+    boundary: { observation: { provenance: false, schema: true, content: true, policy: false } },
+    targetNodeId: 'mcp', proposedMethod: 'Synthetic descriptor and resource contract fixtures',
+    summary: 'A tool annotation conflicts with enterprise policy or a returned resource fails provenance, schema or content checks.',
+    blastRadiusNodes: [
+      { nodeId: 'mcp', status: 'degraded', reason: 'Quarantine the affected capability or payload.' },
+      { nodeId: 'springai', status: 'fail_closed', reason: 'Exclude rejected data from context and withhold dependent actions.' },
+    ],
+    affectedEdges: [{ edgeId: 'e_tools_mcp', status: 'blocked' }, { edgeId: 'e_mcp_sb', status: 'blocked' }],
+    expectedMechanism: 'Treat metadata as hints. Validate discovery and returned data separately. Preserve workflow state in the application and propagate identity, request correlation and trace context on each stateless HTTP call.',
+    invariant: 'Rejected inputs never enter context or authorize a follow-up. A new protected operation always needs an independent decision.',
+    illustrativeSignals: [{ metric: 'Rejected items admitted to context', value: '0' }],
+    rtoTarget: null, expectedServiceImpact: 'The host can continue with independently validated capabilities.',
+    expectedPassGateIds: [...DISPATCH_GATES, 'g_output'],
+  },
+  {
+    id: 'sec_quote_mismatch', domainId: 'security', title: 'Flow A · Quote or Endpoint Key Mismatch',
+    targetNodeId: 'enclave', proposedMethod: 'Reference verifier cases for freshness, measurement and key binding',
+    summary: 'A signed hardware quote fails freshness, trust-chain or workload checks, or the TLS endpoint cannot prove possession of the quoted key.',
+    blastRadiusNodes: [
+      { nodeId: 'enclave', status: 'faulted', reason: 'The client cannot establish the required binding.' },
+      { nodeId: 'verifier', status: 'fail_closed', reason: 'Withhold protected prompt bytes.' },
+    ],
+    affectedEdges: [{ edgeId: 'e_private_client', status: 'blocked' }, { edgeId: 'e_private_tls', status: 'blocked' }],
+    expectedMechanism: 'Require a fresh nonce, verified measurements and a signed binding to the ephemeral TLS public key. Pin that key and verify possession before sending the prompt. Never terminate private TLS at the relay.',
+    invariant: 'Zero protected bytes leave the client on verification failure. Previously stored reviews can proceed under their own attestation policy.',
+    illustrativeSignals: [{ metric: 'Protected prompt bytes sent', value: '0' }],
+    rtoTarget: null, expectedServiceImpact: 'Private inference waits for a verified endpoint.',
+    expectedPassGateIds: ['g_attestation', 'g_audit'],
+  },
+  {
+    id: 'sec_review_unavailable', domainId: 'security', title: 'Flow B · Safety Review Unavailable',
+    targetNodeId: 'review', proposedMethod: 'Model an unavailable or unverified review workload',
+    summary: 'The review runtime is delayed or lacks current attestation. Eligible records remain encrypted under customer control.',
+    blastRadiusNodes: [
+      { nodeId: 'review', status: 'fail_closed', reason: 'Withhold key access and publication until review is authorized.' },
+      { nodeId: 'private_store', status: 'degraded', reason: 'Track pending records, retention limits and review lag.' },
+      { nodeId: 'signals', status: 'fail_closed', reason: 'Publish no signal for an unreviewed record.' },
+      { nodeId: 'details', status: 'fail_closed', reason: 'Return no detailed result until authorized review completes.' },
+    ],
+    affectedEdges: [{ edgeId: 'e_review_read', status: 'blocked' }, { edgeId: 'e_signal', status: 'blocked' }, { edgeId: 'e_detail', status: 'blocked' }],
+    expectedMechanism: 'Continue independently authorized inference. Surface review lag, enforce expiry, and resume eligible work only after fresh attestation and key authorization. ' + REVIEW_LIMIT,
+    invariant: 'No key release to an unverified reviewer, human access to protected content or invented review result. Required synchronous controls remain active.',
+    illustrativeSignals: [{ metric: 'Unauthorized review key grants', value: '0' }, { metric: 'Review status', value: 'Pending' }],
+    rtoTarget: null, expectedServiceImpact: 'Review lags independently of permitted inference.',
+    expectedPassGateIds: ['g_review', 'g_auth', 'g_audit'],
+  },
+  {
+    id: 'sec_review_disclosure', domainId: 'security', title: 'Flow B · Disclosure Outside Output A Policy',
+    targetNodeId: 'signals', proposedMethod: 'Compare synthetic outputs with the approved disclosure schema',
+    summary: 'The review result contains details outside the permitted plaintext safety signals and operational metadata.',
+    blastRadiusNodes: [
+      { nodeId: 'signals', status: 'fail_closed', reason: 'Withhold the nonconforming plaintext output.' },
+    ],
+    affectedEdges: [{ edgeId: 'e_signal', status: 'blocked' }],
+    expectedMechanism: 'Reject the disclosure and record a scoped decision. Only the authorized encrypted return to customer-controlled regional storage remains eligible for detailed Output B.',
+    invariant: 'No sensitive details in Output A, plaintext logs or human review. Output B stays encrypted outside authorized processing.',
+    illustrativeSignals: [{ metric: 'Disallowed plaintext fields released', value: '0' }],
+    rtoTarget: null, expectedServiceImpact: 'The rejected signal is withheld. Independently authorized inference and encrypted storage remain available.',
+    expectedPassGateIds: ['g_review', 'g_audit'],
+  },
+];

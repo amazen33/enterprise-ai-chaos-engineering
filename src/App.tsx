@@ -63,7 +63,7 @@ export default function App() {
 
         <AgenticArchitectureSection onExploreScenario={handleExploreScenario} />
 
-        <AttestedEnclaveSection />
+        <AttestedEnclaveSection onExploreScenario={handleExploreScenario} />
 
         <LifecycleAndGatesSection snapshot={snapshot} />
       </main>
@@ -79,7 +79,7 @@ export default function App() {
               Agentic AI
             </a>
             <a href="#attested-enclave" className="hover:text-slate-900 transition-colors">
-              Attested Enclave
+              Confidential AI
             </a>
             <a href="#lifecycle-gates" className="hover:text-slate-900 transition-colors">
               Lifecycle &amp; Gates

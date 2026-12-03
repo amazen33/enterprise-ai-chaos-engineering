@@ -25,10 +25,10 @@ export function AnimatedDiagram({
   loopLabel,
 }: AnimatedDiagramProps) {
   const [isPlaying, setIsPlaying] = useState(
-    () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    () => typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
   const [animationLoaded, setAnimationLoaded] = useState(false);
-  const mediaPath = `${import.meta.env.BASE_URL}media/`;
+  const mediaPath = `${import.meta.env?.BASE_URL ?? '/'}media/`;
 
   return (
     <figure className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">

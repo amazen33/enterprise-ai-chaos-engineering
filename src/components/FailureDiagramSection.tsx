@@ -1,4 +1,5 @@
 import React from 'react';
+import { GOVERNANCE_CONTROLS, TRUST_RULES, modelBoundary } from '../data/governance';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -8,19 +9,18 @@ import {
   Zap,
 } from 'lucide-react';
 import {
-  ARCHITECTURE_EDGES,
-  ARCHITECTURE_NODES,
   ARCHITECTURE_PLANES,
   type DomainId,
   FAILURE_DOMAINS,
   FAULT_SCENARIOS,
 } from '../data/chaosModel';
 import {
-  DIAGRAM_HEIGHT,
+  getDiagramModel,
+  frameLabelX,
   DIAGRAM_WIDTH,
   EDGE_STYLE_BY_STATUS,
   getDomainFaults,
-  getEdgeCoordinates,
+  edgePoints,
   NODE_STYLE_BY_STATUS,
   type SimulationSnapshot,
 } from '../utils/chaosEngine';
@@ -38,10 +38,14 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
   onSelectFault,
   snapshot,
 }) => {
+  const [enlarged, setEnlarged] = React.useState(false);
   const domainFaults = getDomainFaults(selectedDomain);
   const activeDomainMeta = FAILURE_DOMAINS.find((d) => d.id === selectedDomain)!;
   const activeFault = snapshot.selectedScenario;
-  const nodeMap = new Map(ARCHITECTURE_NODES.map((n) => [n.id, n]));
+  const diagram = getDiagramModel(snapshot);
+  const { nodeMap } = diagram;
+  const boundary = activeFault?.boundary && modelBoundary(activeFault.boundary);
+  const checks = GOVERNANCE_CONTROLS.filter(control => snapshot.gateExpectations[control.id] === 'expected_pass');
 
   const handleNodeClick = (nodeId: string) => {
     if (activeFault?.targetNodeId === nodeId) return;
@@ -65,8 +69,7 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
             </h1>
             <p className="mt-2.5 text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
               Explore {FAULT_SCENARIOS.length} modeled failure scenarios grouped into {FAILURE_DOMAINS.length}{' '}
-              resilience domains. The interactive topology shows each scenario’s expected blast radius and
-              recovery across {ARCHITECTURE_PLANES.length} architecture planes.
+              resilience domains. Trace expected effects across {ARCHITECTURE_PLANES.length} enterprise planes or select a confidential AI scenario to compare two independent protection flows.
             </p>
           </div>
 
@@ -90,6 +93,9 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
             are planned for isolated experiments.
           </p>
           <div className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
+            <a href="#mcp-and-enterprise-apis" className="font-semibold underline underline-offset-2">MCP + APIs</a>
+            <a href="#inference-harness-governance" className="font-semibold underline underline-offset-2">Inference, Harness &amp; Governance</a>
+            <a href="#attested-enclave" className="font-semibold underline underline-offset-2">Confidential AI</a>
             <a href="#lifecycle-gates" className="font-semibold underline underline-offset-2">
               Experiment methodology
             </a>
@@ -205,7 +211,7 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
         </div>
 
         {/* Main Technical Diagram and Scenario Inspector */}
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <div id="scenario-view" tabIndex={-1} className="scroll-mt-32 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
           {/* Vector Architecture Blueprint Canvas */}
           <div className="min-w-0 xl:col-span-8 bg-[#0B1120] border border-slate-800 rounded-xl p-4 flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
@@ -216,7 +222,7 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
                     : 'Nominal Model State'}
                 </h2>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Select a scenario or an interactive node to inspect modeled effects.
+                  Select a scenario or node. Nominal means no impact is modeled for this selection.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono text-slate-300">
@@ -239,28 +245,33 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
               </div>
             </div>
 
-            <div className="w-full overflow-x-auto" role="region" aria-label="Scrollable architecture diagram" tabIndex={0}>
+            <button type="button" aria-pressed={enlarged} aria-controls="topology-scroll"
+              onClick={() => setEnlarged(value => !value)}
+              className="self-start rounded border border-slate-600 px-3 py-1.5 text-sm font-semibold text-slate-100 hover:bg-slate-800">
+              {enlarged ? 'Fit diagram' : 'Enlarge diagram'}
+            </button>
+            <div id="topology-scroll" className="w-full overflow-x-auto" role="region" aria-label="Scrollable architecture diagram" tabIndex={0}>
               <svg
                 data-testid="failure-mode-diagram"
-                viewBox={`0 0 ${DIAGRAM_WIDTH} ${DIAGRAM_HEIGHT}`}
-                className="w-full min-w-[760px] h-auto block select-none"
+                viewBox={`0 0 ${DIAGRAM_WIDTH} ${diagram.height}`}
+                className={`w-full h-auto block select-none ${enlarged ? 'min-w-[1450px]' : 'min-w-[960px] xl:min-w-0'}`}
                 role="group"
-                aria-label="Enterprise AI failure-mode architecture diagram"
+                aria-label={diagram.privateView ? 'Confidential AI protection flows' : 'Enterprise AI failure-mode architecture diagram'}
               >
                 <defs>
                   {Object.entries(EDGE_STYLE_BY_STATUS).map(([status, { stroke }]) => (
                     <marker key={status} id={`arrow-${status}`} viewBox="0 0 10 10" refX="9" refY="5"
-                      markerWidth="6" markerHeight="6" orient="auto">
+                      markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                       <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill={stroke} />
                     </marker>
                   ))}
                 </defs>
 
                 {/* Subtle Blueprint Grid */}
-                <rect x="0" y="0" width={DIAGRAM_WIDTH} height={DIAGRAM_HEIGHT} rx="8" fill="#0B1120" />
+                <rect x="0" y="0" width={DIAGRAM_WIDTH} height={diagram.height} rx="8" fill="#0B1120" />
 
                 {/* Plane Containers */}
-                {ARCHITECTURE_PLANES.map((frame) => (
+                {diagram.frames.map((frame) => (
                   <g key={frame.id}>
                     <rect
                       x={frame.x}
@@ -274,7 +285,7 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
                       strokeWidth="1"
                     />
                     <text
-                      x={frame.x + 12}
+                      x={frameLabelX(frame)}
                       y={frame.y + 18}
                       fill="#94A3B8"
                       fontSize="10"
@@ -287,7 +298,7 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
                 ))}
 
                 {/* Directed Dependency Edges */}
-                {ARCHITECTURE_EDGES.map((edge) => {
+                {diagram.edges.map((edge) => {
                   const from = nodeMap.get(edge.from);
                   const to = nodeMap.get(edge.to);
                   if (!from || !to) return null;
@@ -297,8 +308,10 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
 
                   return (
                     <g key={edge.id}>
-                      <line
-                        {...getEdgeCoordinates(from, to)}
+                      <polyline
+                        points={edgePoints(edge, from, to)}
+                        fill="none"
+                        markerStart={edge.bothWays ? `url(#arrow-${edgeStatus})` : undefined}
                         stroke={style.stroke}
                         strokeWidth={style.width}
                         strokeDasharray={style.dash}
@@ -306,13 +319,13 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
                         pointerEvents="stroke"
                       >
                         <title>{`${from.label} → ${to.label}: ${edge.label} (${edgeStatus})`}</title>
-                      </line>
+                      </polyline>
                     </g>
                   );
                 })}
 
                 {/* Architecture Nodes */}
-                {ARCHITECTURE_NODES.map((node) => {
+                {diagram.nodes.map((node) => {
                   const status = snapshot.nodeStatuses[node.id];
                   const palette = NODE_STYLE_BY_STATUS[status];
                   const isTarget = activeFault?.targetNodeId === node.id;
@@ -376,6 +389,9 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
                     </g>
                   );
                 })}
+                {diagram.notes.map(([x, y, line]) => (
+                  <text key={line} x={x} y={y} fill="#BAE6FD" fontSize="13" fontFamily="system-ui, sans-serif">{line}</text>
+                ))}
               </svg>
             </div>
           </div>
@@ -459,6 +475,29 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
                     <p className="mt-1 text-xs text-blue-900 leading-relaxed">
                       {activeFault.invariant}
                     </p>
+                    {boundary && (
+                      <div className="mt-2 text-xs text-blue-950">
+                        <strong>Modeled decision</strong>
+                        {boundary.dispatch && <p>{boundary.dispatch}</p>}
+                        {boundary.context && <p>{boundary.context}</p>}
+                        <p className="mt-1">{boundary.audit}</p>
+                      </div>
+                    )}
+                    {checks.length > 0 && (
+                      <div className="mt-3 border-t border-blue-200 pt-2 text-xs text-blue-950">
+                        <h4 className="font-semibold">Governance checks to verify</h4>
+                        {!diagram.privateView && <p className="mt-1">{TRUST_RULES.join(' · ')}</p>}
+                        <ul className="mt-2 space-y-1">
+                          {checks.map(control => (
+                            <li key={control.id}>
+                              <a href={`#gate-${control.id}`} className="font-semibold underline underline-offset-2">{control.criterion}</a>
+                              <span className="block">{control.threshold}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {diagram.privateView && <a className="mt-2 block text-xs font-semibold underline" href="#attested-enclave">Trace both protection flows</a>}
                   </div>
 
                   <div>

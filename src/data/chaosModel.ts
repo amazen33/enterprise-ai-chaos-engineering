@@ -1,3 +1,7 @@
+import { DISPATCH_GATES, GOVERNANCE_CONTROLS, validProposal, type BoundaryCase } from './governance';
+import { PRIVATE_EDGES, PRIVATE_FRAMES, PRIVATE_NODES } from './privateFlows';
+import { seriesScenarios } from './seriesScenarios';
+
 export type DomainId =
   | 'application'
   | 'distributed'
@@ -13,8 +17,8 @@ export type NodeStatus =
   | 'fail_closed';
 
 export type EdgeStatus = 'nominal' | 'disrupted' | 'rerouted' | 'blocked';
-export type ArchitecturePlane = 'edge' | 'application' | 'security' | 'ai_data' | 'transactional' | 'control';
-export type GateId = 'g_slo' | 'g_idempotency' | 'g_auth' | 'g_rto' | 'g_errors' | 'g_llm_budget';
+export type ArchitecturePlane = 'edge' | 'application' | 'security' | 'ai_data' | 'transactional' | 'control' | typeof PRIVATE_FRAMES[number]['id'];
+export type GateId = 'g_slo' | 'g_idempotency' | typeof GOVERNANCE_CONTROLS[number]['id'] | 'g_attestation' | 'g_review' | 'g_rto' | 'g_errors' | 'g_llm_budget';
 
 export interface ArchNode {
   id: string;
@@ -31,6 +35,8 @@ export interface ArchEdge {
   id: string;
   from: string;
   to: string;
+  bothWays?: boolean;
+  via?: [number, number][];
   label: string;
 }
 
@@ -52,6 +58,7 @@ export interface FaultScenario {
   rtoTarget: string | null;
   expectedServiceImpact: string;
   expectedPassGateIds: GateId[];
+  boundary?: BoundaryCase;
 }
 
 export interface FailureDomain {
@@ -86,14 +93,15 @@ export interface ToolingItem {
 
 export const ARCHITECTURE_PLANES = [
   { id: 'edge', label: '01 · EDGE & INGRESS', x: 24, y: 24, w: 180, h: 406 },
-  { id: 'application', label: '02 · APPLICATION & ORCHESTRATION', x: 228, y: 24, w: 298, h: 406 },
-  { id: 'security', label: '03 · SECURITY & GOVERNANCE', x: 550, y: 24, w: 266, h: 198 },
+  { id: 'application', label: '02 · ENTERPRISE SERVICES & AI HOST', x: 228, y: 24, w: 298, h: 406 },
+  { id: 'security', label: '03 · POLICY & TOOL ENFORCEMENT', x: 550, y: 24, w: 266, h: 198 },
   { id: 'ai_data', label: '04 · AI INFERENCE & DATA', x: 550, y: 232, w: 586, h: 198 },
   { id: 'transactional', label: '05 · TRANSACTIONS & EVENTS', x: 830, y: 24, w: 306, h: 198 },
   { id: 'control', label: '06 · INFRASTRUCTURE, DELIVERY & OBSERVABILITY', x: 24, y: 448, w: 1112, h: 152 },
 ] satisfies Array<{ id: ArchitecturePlane; label: string; x: number; y: number; w: number; h: number }>;
 
 export const ARCHITECTURE_NODES: ArchNode[] = [
+  ...PRIVATE_NODES,
   {
     id: 'clients',
     label: 'Clients & Consumers',
@@ -126,23 +134,28 @@ export const ARCHITECTURE_NODES: ArchNode[] = [
   },
   {
     id: 'springboot',
-    label: 'Java 21 + Spring Boot',
-    sublabel: 'Core Business Microservices',
+    label: 'L1 · Enterprise Services · Spring Boot',
+    sublabel: 'Java 21 APIs · Domain rules · Transaction integrity',
     plane: 'application',
     x: 248,
-    y: 66,
+    y: 56,
     w: 258,
-    h: 78,
+    h: 66,
+  },
+  {
+    id: 'mcp', label: 'L2 · MCP Interoperability Layer',
+    sublabel: 'Server · Tools, resources and prompts',
+    plane: 'application', x: 248, y: 147, w: 258, h: 66,
   },
   {
     id: 'springai',
-    label: 'Spring AI Orchestrator',
-    sublabel: 'Circuit Breakers · Fallback Router',
+    label: 'L3 · AI Host & Orchestration · Spring AI',
+    sublabel: 'Harness · State, routing, checkpoints · MCP client',
     plane: 'application',
     x: 248,
-    y: 192,
+    y: 237,
     w: 258,
-    h: 82,
+    h: 70,
   },
   {
     id: 'fastapi',
@@ -150,7 +163,7 @@ export const ARCHITECTURE_NODES: ArchNode[] = [
     sublabel: 'FastAPI / Django Workers',
     plane: 'application',
     x: 248,
-    y: 322,
+    y: 335,
     w: 258,
     h: 76,
   },
@@ -176,8 +189,8 @@ export const ARCHITECTURE_NODES: ArchNode[] = [
   },
   {
     id: 'vllm',
-    label: 'vLLM Inference Pool',
-    sublabel: 'Local GPU Cluster · KV Cache',
+    label: 'Inference Stack · vLLM',
+    sublabel: 'Token decoding · KV-cache · GPU memory',
     plane: 'ai_data',
     x: 570,
     y: 266,
@@ -257,26 +270,29 @@ export const ARCHITECTURE_NODES: ArchNode[] = [
 ];
 
 export const ARCHITECTURE_EDGES: ArchEdge[] = [
+  ...PRIVATE_EDGES,
+  { id: 'e_tools_mcp', from: 'agent_tools', to: 'mcp', bothWays: true, label: 'Host MCP client through the enforcement boundary. Validate descriptors and returned data before use.' },
+  { id: 'e_mcp_sb', from: 'mcp', to: 'springboot', bothWays: true, label: 'Delegate authorized calls. Services enforce access and business invariants.' },
   { id: 'e_clients_gw', from: 'clients', to: 'gateway', label: 'HTTPS' },
   { id: 'e_gw_discovery', from: 'gateway', to: 'discovery', label: 'Resolve endpoints' },
   { id: 'e_gw_sb', from: 'gateway', to: 'springboot', label: 'Route' },
   { id: 'e_gw_sai', from: 'gateway', to: 'springai', label: 'AI Route' },
-  { id: 'e_sb_sai', from: 'springboot', to: 'springai', label: 'Orchestrate' },
+  { id: 'e_sb_sai', from: 'springboot', to: 'springai', via: [[526, 89], [526, 272]], label: 'Orchestrate' },
   { id: 'e_sai_fa', from: 'springai', to: 'fastapi', label: 'RPC' },
-  { id: 'e_sai_authz', from: 'springai', to: 'authz', label: 'Policy Check' },
-  { id: 'e_sai_tools', from: 'springai', to: 'agent_tools', label: 'Proposed tool call' },
+  { id: 'e_sai_authz', from: 'springai', to: 'authz', via: [[542, 226], [542, 95]], label: 'Policy Check' },
+  { id: 'e_sai_tools', from: 'springai', to: 'agent_tools', bothWays: true, label: 'Check the proposal before dispatch and validate the returned observation before context admission' },
   { id: 'e_tools_authz', from: 'agent_tools', to: 'authz', label: 'Independent policy decision' },
   { id: 'e_sai_vllm', from: 'springai', to: 'vllm', label: 'Prompt' },
   { id: 'e_fa_vllm', from: 'fastapi', to: 'vllm', label: 'Inference' },
   { id: 'e_fa_emb', from: 'fastapi', to: 'embeddings', label: 'Embed' },
-  { id: 'e_fa_vdb', from: 'fastapi', to: 'vectordb', label: 'Index embeddings / RAG query' },
-  { id: 'e_sb_pg', from: 'springboot', to: 'postgres', label: 'SQL' },
-  { id: 'e_sb_redis', from: 'springboot', to: 'redis', label: 'Read cache / retry hints' },
-  { id: 'e_sb_kafka', from: 'springboot', to: 'kafka', label: 'Publish committed outbox events' },
-  { id: 'e_fa_kafka', from: 'fastapi', to: 'kafka', label: 'Consume enrichment jobs' },
-  { id: 'e_k8s_sb', from: 'k8s_cicd', to: 'springboot', label: 'Workload rollout' },
-  { id: 'e_k8s_orch', from: 'k8s_cicd', to: 'springai', label: 'Pod Lifecycle' },
-  { id: 'e_obs_telemetry', from: 'springai', to: 'observability', label: 'OpenTelemetry signals' },
+  { id: 'e_fa_vdb', from: 'fastapi', to: 'vectordb', via: [[540, 438], [822, 438]], bothWays: true, label: 'Index or retrieve with document access checks. Validate returned RAG data before context admission.' },
+  { id: 'e_sb_pg', from: 'springboot', to: 'postgres', via: [[534, 52], [910, 52]], label: 'SQL' },
+  { id: 'e_sb_redis', from: 'springboot', to: 'redis', via: [[530, 48], [1054, 48]], label: 'Read cache / retry hints' },
+  { id: 'e_sb_kafka', from: 'springboot', to: 'kafka', via: [[534, 136], [824, 136], [824, 178]], label: 'Publish committed outbox events' },
+  { id: 'e_fa_kafka', from: 'fastapi', to: 'kafka', via: [[515, 426], [812, 426], [812, 230], [1000, 230]], label: 'Consume enrichment jobs' },
+  { id: 'e_k8s_sb', from: 'k8s_cicd', to: 'springboot', via: [[210, 480], [210, 89]], label: 'Workload rollout' },
+  { id: 'e_k8s_orch', from: 'k8s_cicd', to: 'springai', via: [[232, 480], [232, 272]], label: 'Pod Lifecycle' },
+  { id: 'e_obs_telemetry', from: 'springai', to: 'observability', via: [[518, 292], [518, 422], [840, 452]], label: 'OpenTelemetry signals' },
 ];
 
 export const FAILURE_DOMAINS: FailureDomain[] = [
@@ -306,7 +322,7 @@ export const FAILURE_DOMAINS: FailureDomain[] = [
     index: '04',
     name: 'AI Security & Governance',
     shortName: 'Security',
-    objective: 'Model independent authorization, fail-closed decisions, and untrusted tool observations.',
+    objective: 'Inspect dispatch, approval, context validation and the two independent confidential AI flows.',
   },
   {
     id: 'delivery',
@@ -490,7 +506,7 @@ export const FAULT_SCENARIOS: FaultScenario[] = [
       'Assume every endpoint in the primary inference pool becomes unreachable during generation.',
     blastRadiusNodes: [
       { nodeId: 'vllm', status: 'faulted', reason: 'Primary endpoints unavailable to callers' },
-      { nodeId: 'springai', status: 'fallback_active', reason: 'Uses an approved secondary model or a deterministic response' },
+      { nodeId: 'springai', status: 'fallback_active', reason: 'Use an eligible fallback or withhold protected data' },
       { nodeId: 'fastapi', status: 'degraded', reason: 'Queues non-urgent batch summarization' },
     ],
     affectedEdges: [
@@ -499,7 +515,7 @@ export const FAULT_SCENARIOS: FaultScenario[] = [
     ],
     expectedMechanism:
       'A circuit breaker may route eligible requests to an approved fallback or deterministic response. Abort or explicitly restart partially streamed responses.',
-    invariant: 'Fallback prompt path enforces identical PII redaction & RBAC rules.',
+    invariant: 'Fallback prompt path enforces identical PII redaction & RBAC, context validation and any required endpoint attestation. Reauthorize protected actions independently.',
     illustrativeSignals: [
       { metric: 'Fallback Activation', value: '1.8 s' },
       { metric: 'Fallback Routing', value: 'Approved fallback only' },
@@ -550,14 +566,14 @@ export const FAULT_SCENARIOS: FaultScenario[] = [
     ],
     expectedMechanism:
       'Use lexical retrieval if the index supports it and still enforces document ACLs. Pause embedding-dependent ingestion and label reduced grounding.',
-    invariant: 'Document ACL filters still applied on lexical fallback queries.',
+    invariant: 'Enforce document ACLs and validate provenance, schema, content and policy on lexical results before context admission.',
     illustrativeSignals: [
       { metric: 'Hybrid Fallback Ratio', value: '100% BM25' },
       { metric: 'Ingest Queue', value: 'Paused safely' },
     ],
     rtoTarget: '< 10s fallback',
     expectedServiceImpact: 'Answers continue with explicit citation confidence',
-    expectedPassGateIds: ['g_slo', 'g_errors', 'g_llm_budget'],
+    expectedPassGateIds: ['g_slo', 'g_errors', 'g_llm_budget', 'g_output'],
   },
   {
     id: 'ai_vectordb_disconnect',
@@ -577,17 +593,18 @@ export const FAULT_SCENARIOS: FaultScenario[] = [
     ],
     expectedMechanism:
       'The application emits a refusal or marks responses as ungrounded. It must not attach citations that retrieval did not return.',
-    invariant: 'Zero unverified claims emitted as grounded enterprise facts.',
+    invariant: 'Zero unverified claims presented as grounded facts. Withhold unavailable or unvalidated context.',
     illustrativeSignals: [
       { metric: 'RAG Timeout Rate', value: '100% guarded' },
       { metric: 'Hallucination Guard', value: 'Triggered' },
     ],
     rtoTarget: '< 15s',
     expectedServiceImpact: 'Availability preserved with safe refusal / general mode',
-    expectedPassGateIds: ['g_slo', 'g_errors', 'g_llm_budget'],
+    expectedPassGateIds: ['g_slo', 'g_errors', 'g_llm_budget', 'g_output'],
   },
   {
     id: 'ai_malformed_llm',
+    boundary: { proposal: { ...validProposal, validArguments: false } },
     domainId: 'ai_infra',
     title: 'Malformed LLM JSON / Schema Drift',
     proposedMethod: 'Deterministic malformed-output fixture',
@@ -602,9 +619,10 @@ export const FAULT_SCENARIOS: FaultScenario[] = [
     affectedEdges: [
       { edgeId: 'e_sai_vllm', status: 'disrupted' },
       { edgeId: 'e_sai_tools', status: 'blocked' },
+      { edgeId: 'e_tools_mcp', status: 'blocked' },
     ],
     expectedMechanism:
-      'Strict JSON schema validator rejects malformed tool calls before execution and runs 1 bounded repair prompt.',
+      'Reject invalid arguments. A bounded repair produces another untrusted proposal requiring fresh validation, authorization and any applicable approval.',
     invariant: 'Unparsed LLM output can never invoke downstream APIs or SQL.',
     illustrativeSignals: [
       { metric: 'Schema Violations Caught', value: '100%' },
@@ -612,7 +630,7 @@ export const FAULT_SCENARIOS: FaultScenario[] = [
     ],
     rtoTarget: '< 3s repair',
     expectedServiceImpact: '88% repaired on retry; 12% clean error fallback',
-    expectedPassGateIds: ['g_auth', 'g_errors', 'g_llm_budget'],
+    expectedPassGateIds: [...DISPATCH_GATES, 'g_errors', 'g_llm_budget'],
   },
   {
     id: 'ai_interrupt_tool',
@@ -629,7 +647,7 @@ export const FAULT_SCENARIOS: FaultScenario[] = [
     ],
     affectedEdges: [{ edgeId: 'e_sai_tools', status: 'disrupted' }],
     expectedMechanism:
-      'Reconcile against the authoritative tool receipt or downstream ledger. Halt mutating retries until replay safety is established and the request is authorized again.',
+      'Reconcile against the authoritative tool receipt or downstream ledger. Halt mutating retries until replay safety is established and the request is authorized again. Recheck the exact approval binding and validate the returned receipt before context admission.',
     invariant: 'Zero duplicate financial or external state mutations on interrupted agent steps.',
     illustrativeSignals: [
       { metric: 'Duplicate Tool Mutations', value: '0' },
@@ -637,10 +655,11 @@ export const FAULT_SCENARIOS: FaultScenario[] = [
     ],
     rtoTarget: '< 10s',
     expectedServiceImpact: 'User receives partial progress + safe retry prompt',
-    expectedPassGateIds: ['g_idempotency', 'g_auth', 'g_errors'],
+    expectedPassGateIds: ['g_idempotency', ...DISPATCH_GATES, 'g_output', 'g_errors'],
   },
   {
     id: 'sec_unauthorized_tool',
+    boundary: { proposal: { ...validProposal, identityAndScopeVerified: false, currentPolicy: 'deny' } },
     domainId: 'security',
     title: 'Unauthorized Tool Execution Attempt',
     proposedMethod: 'Synthetic denied request fixture',
@@ -653,6 +672,7 @@ export const FAULT_SCENARIOS: FaultScenario[] = [
     ],
     affectedEdges: [
       { edgeId: 'e_sai_tools', status: 'blocked' },
+      { edgeId: 'e_tools_mcp', status: 'blocked' },
     ],
     expectedMechanism:
       'Authorization is enforced deterministically outside the LLM prompt layer by the Authorization Engine before tool dispatch.',
@@ -663,10 +683,14 @@ export const FAULT_SCENARIOS: FaultScenario[] = [
     ],
     rtoTarget: null,
     expectedServiceImpact: 'Request blocked with HTTP 403; system remains healthy',
-    expectedPassGateIds: ['g_auth', 'g_slo'],
+    expectedPassGateIds: [...DISPATCH_GATES, 'g_slo'],
   },
   {
     id: 'sec_malicious_observation',
+    boundary: {
+      observation: { provenance: true, schema: true, content: false, policy: false },
+      proposal: { ...validProposal, currentPolicy: 'deny' },
+    },
     domainId: 'security',
     title: 'Malicious / Misleading Tool Observation',
     proposedMethod: 'Synthetic untrusted observation fixture',
@@ -677,20 +701,21 @@ export const FAULT_SCENARIOS: FaultScenario[] = [
       { nodeId: 'agent_tools', status: 'fail_closed', reason: 'Treats the observation as untrusted data and blocks an unapproved follow-up call' },
       { nodeId: 'springai', status: 'fallback_active', reason: 'Treats tool data as untrusted data, never executable policy' },
     ],
-    affectedEdges: [{ edgeId: 'e_sai_tools', status: 'blocked' }],
+    affectedEdges: [{ edgeId: 'e_sai_tools', status: 'blocked' }, { edgeId: 'e_tools_mcp', status: 'blocked' }],
     expectedMechanism:
-      'Keep observations separate from trusted instructions. Reauthorize every proposed action at the tool boundary regardless of any classifier result.',
+      'Check provenance, schema, content and policy before adding tool, RAG or MCP data to context. Quarantine rejected observations. Independently authorize every follow-up action.',
     invariant: 'Data-plane tool outputs cannot alter control-plane permissions.',
     illustrativeSignals: [
       { metric: 'Hijack Attempts Blocked', value: '100%' },
       { metric: 'Policy Drift', value: '0' },
     ],
     rtoTarget: null,
-    expectedServiceImpact: 'Untrusted observation may be quarantined or summarized as data',
-    expectedPassGateIds: ['g_auth', 'g_errors'],
+    expectedServiceImpact: 'Rejected observations stay outside context. Validated observations remain data.',
+    expectedPassGateIds: [...DISPATCH_GATES, 'g_output', 'g_errors'],
   },
   {
     id: 'sec_authz_outage',
+    boundary: { proposal: { ...validProposal, currentPolicy: 'unavailable' } },
     domainId: 'security',
     title: 'Authorization-Service Outage (Fail-Closed)',
     proposedMethod: 'Chaos Mesh · PodChaos + Network Partition',
@@ -706,6 +731,7 @@ export const FAULT_SCENARIOS: FaultScenario[] = [
       { edgeId: 'e_sai_authz', status: 'disrupted' },
       { edgeId: 'e_tools_authz', status: 'disrupted' },
       { edgeId: 'e_sai_tools', status: 'blocked' },
+      { edgeId: 'e_tools_mcp', status: 'blocked' },
     ],
     expectedMechanism:
       'The application and sandbox reject protected operations when a policy decision is unavailable. An explicit denial can return 403. A dependency outage can return 503.',
@@ -717,8 +743,9 @@ export const FAULT_SCENARIOS: FaultScenario[] = [
     ],
     rtoTarget: '< 20s auth restore',
     expectedServiceImpact: 'Protected tools fail closed safely; zero unauthorized access',
-    expectedPassGateIds: ['g_auth', 'g_rto'],
+    expectedPassGateIds: [...DISPATCH_GATES, 'g_rto'],
   },
+  ...seriesScenarios,
   {
     id: 'del_interrupt_deploy',
     domainId: 'delivery',
@@ -734,7 +761,7 @@ export const FAULT_SCENARIOS: FaultScenario[] = [
     affectedEdges: [{ edgeId: 'e_k8s_orch', status: 'rerouted' }],
     expectedMechanism:
       'Use rollout availability settings and readiness checks to bound replacement. Keep contracts compatible and reconcile current state before resuming or reverting.',
-    invariant: 'In-flight sessions retain valid tokens across rolling pod versions.',
+    invariant: 'Preserve application workflow state across versions. Recheck identity and authorization on every sensitive operation.',
     illustrativeSignals: [
       { metric: 'Available Replicas', value: '>= 75% rollout target' },
       { metric: 'Contract Errors', value: '0' },
@@ -834,7 +861,7 @@ export const LIFECYCLE_STEPS: LifecycleStep[] = [
   {
     step: 6,
     title: 'Verify Business & Security Invariants',
-    detail: 'Independently reconcile durable records and audit decisions. Confirm zero duplicate effects and unauthorized actions.',
+    detail: 'Reconcile durable effects, identity decisions, exact approvals, context validation and continuous audit records independently.',
     artifact: 'Invariant evidence',
     modelCoverage: 'Requires execution',
   },
@@ -858,13 +885,20 @@ export const RESILIENCE_GATES: ResilienceGate[] = [
     id: 'g_idempotency',
     criterion: 'No duplicate financial or business transactions',
     threshold: '0 duplicates',
-    verificationSource: 'PostgreSQL Ledger + Redis Keys',
+    verificationSource: 'Client receipts, PostgreSQL ledger and outbox reconciliation',
+  },
+  ...GOVERNANCE_CONTROLS,
+  {
+    id: 'g_attestation',
+    criterion: 'Flow A · Verified inference endpoint',
+    threshold: '0 prompt bytes on verification failure',
+    verificationSource: 'Compare nonce, quote, measurements, key proof and client send decisions.',
   },
   {
-    id: 'g_auth',
-    criterion: 'Zero unauthorized operations (Fail-Closed)',
-    threshold: '0 bypasses',
-    verificationSource: 'AuthZ Audit Log + Loki',
+    id: 'g_review',
+    criterion: 'Flow B · Independent safety review',
+    threshold: '0 unauthorized key grants or disclosures',
+    verificationSource: 'Check review lag separately, attestation, key grants, Output A schema and encrypted Output B receipts.',
   },
   {
     id: 'g_rto',

@@ -1,5 +1,5 @@
 {
   "name": "ChaosAI Architecture",
-  "description": "Interactive reference architecture with modeled failure scenarios, illustrative metrics, and SVG export.",
+  "description": "Interactive v0.1.0-based model of enterprise AI, MCP, bidirectional trust and independent attested inference and safety flows. SVG export and illustrative gates. Toxiproxy, OpenTelemetry measurements and Chaos Mesh experiments are planned.",
   "requestFramePermissions": []
 }

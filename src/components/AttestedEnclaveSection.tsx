@@ -1,6 +1,8 @@
+import { REFERENCE_NOTICE, REVIEW_LIMIT, ZERO_TRUST } from '../data/governance';
+import { SERIES_MEDIA } from '../data/seriesMedia';
 import { AnimatedDiagram } from './AnimatedDiagram';
 
-export function AttestedEnclaveSection() {
+export function AttestedEnclaveSection({ onExploreScenario }: { onExploreScenario: (id: string) => void }) {
   return (
     <section
       id="attested-enclave"
@@ -9,94 +11,57 @@ export function AttestedEnclaveSection() {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 id="attested-enclave-title" className="max-w-3xl text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 [text-wrap:balance]">
-          Attested inference and asynchronous safety review
+          Confidential AI · Two independent protection flows
         </h2>
         <p className="mt-3 max-w-3xl text-sm sm:text-base leading-relaxed text-slate-600">
           The client verifies the enclave before sending a prompt over a TLS connection that terminates
           inside it. Selected interaction records take a separate encrypted path to an independently
-          attested safety review runtime. This sequence is a reference design for the lab.
+          attested safety review runtime.
         </p>
 
+        <p className="mt-2 text-sm text-slate-600">{REFERENCE_NOTICE}</p>
         <AnimatedDiagram
           id="attested-enclave-diagram"
           label="Scrollable attested enclave diagram"
           alt="The client verifies a key-bound enclave quote and streams over TLS through an untrusted relay. Selected records pass through encrypted customer-controlled storage for separate attested safety review, which emits bounded signals and returns encrypted detailed results."
-          animation="post-3-attested-ai-loop.webp"
-          gif="post-3-attested-ai-loop.gif"
-          preview="post-3-attested-ai-loop-preview.webp"
-          width={1600}
-          height={900}
-          loopLabel="6-second loop"
+          {...SERIES_MEDIA.confidential}
         />
 
-        <ol className="mt-6 grid list-decimal gap-x-9 gap-y-4 pl-5 text-sm leading-relaxed text-slate-600 marker:font-semibold marker:text-slate-800 sm:grid-cols-2 lg:grid-cols-3">
-          <li>
-            <strong className="block font-semibold text-slate-900">Challenge the enclave</strong>
-            The routing edge relays a fresh client nonce to the enclave.
-          </li>
-          <li>
-            <strong className="block font-semibold text-slate-900">Verify the quote and key</strong>
-            The verifier checks the attestation chain, nonce freshness, approved measurements, and binding
-            to the enclave’s short-lived TLS authentication key.
-          </li>
-          <li>
-            <strong className="block font-semibold text-slate-900">Stream over TLS 1.3</strong>
-            The client confirms that the TLS endpoint proves possession of the bound key before sending
-            protected data. The relay can still observe traffic timing and size.
-          </li>
-          <li>
-            <strong className="block font-semibold text-slate-900">Store selected records</strong>
-            The enclave encrypts selected records for customer-controlled storage. Selection, retention,
-            and key access follow customer policy.
-          </li>
-          <li>
-            <strong className="block font-semibold text-slate-900">Review in a separate attested runtime</strong>
-            Release decryption capability only to the authorized, attested review workload. Track review
-            lag and failures independently from inference availability.
-          </li>
-          <li>
-            <strong className="block font-semibold text-slate-900">Constrain both outputs</strong>
-            Output A releases only allowlisted safety signals and operational metadata. Output B returns
-            detailed findings encrypted to customer-controlled storage.
-          </li>
-        </ol>
-
-        <div className="mt-6 grid gap-5 text-sm leading-relaxed text-slate-700 lg:grid-cols-2">
-          <div>
-            <h3 className="font-semibold text-slate-900">Protect data during and after inference</h3>
-            <p className="mt-1">
-              During inference, confidential computing isolates data in use. Validating fresh attestation against
-              approved workload measurements and binding it to the TLS key lets the client verify the endpoint
-              before sending protected data. After inference, retention, storage access, and disclosure policies
-              govern interaction records and review results.
+        <div className="mt-6 grid gap-6 text-sm leading-relaxed text-slate-700 lg:grid-cols-2">
+          <article>
+            <h3 className="text-lg font-semibold text-slate-900">Flow A · Synchronous Private Inference</h3>
+            <ol className="mt-2 list-decimal space-y-2 pl-5">
+              <li>The client challenges the hardware TEE with a fresh nonce through an untrusted routing edge. The signed hardware quote binds the nonce and the enclave’s ephemeral TLS public key.</li>
+              <li>Verify the quote chain, nonce, approved workload measurements and key binding. Require proof of key possession during the TLS handshake. Withhold protected inputs if verification fails.</li>
+              <li>Use key-pinned TLS 1.3 for the end-to-end encrypted prompt and response stream. The routing edge relays ciphertext without key access. Traffic size and timing may remain visible.</li>
+            </ol>
+            <a href="#scenario-view" onClick={() => onExploreScenario('sec_quote_mismatch')} className="mt-3 inline-block font-semibold text-blue-700 underline underline-offset-2">Model a quote or key mismatch</a>
+          </article>
+          <article>
+            <h3 className="text-lg font-semibold text-slate-900">Flow B · Asynchronous Private Safety Processing</h3>
+            <ol className="mt-2 list-decimal space-y-2 pl-5">
+              <li>Encrypt selected interaction records and write them asynchronously to customer-controlled regional storage. The customer governs keys, access and retention. Inference can proceed without waiting for review.</li>
+              <li>Authorize key access independently inside a separate attested safety boundary. Only the approved hardware-attested Safety Review Runtime processes protected content. Humans have no access to that content.</li>
+              <li><strong>Output A</strong> permits only bounded safety signals and approved operational metadata in plaintext. <strong>Output B</strong> returns encrypted detailed safety results to customer-controlled storage.</li>
+            </ol>
+            <p className="mt-3 flex flex-wrap gap-x-4 gap-y-2 font-semibold text-blue-700">
+              <a href="#scenario-view" onClick={() => onExploreScenario('sec_review_unavailable')} className="underline underline-offset-2">Model delayed review</a>
+              <a href="#scenario-view" onClick={() => onExploreScenario('sec_review_disclosure')} className="underline underline-offset-2">Model blocked disclosure</a>
             </p>
-          </div>
-          <div>
-            <h3 className="font-semibold text-slate-900">Zero Trust across both boundaries</h3>
-            <p className="mt-1">
-              Verify user, device, and workload identities. Enforce least-privilege access per resource and
-              reevaluate policy for sensitive operations, including review key release and output disclosure.
-              Apply these checks throughout the processing chain, including after successful attestation.
-            </p>
-            <a href="https://csrc.nist.gov/pubs/sp/800/207/final" className="mt-2 inline-block font-semibold text-blue-700 underline underline-offset-2">
-              NIST SP 800-207
-            </a>
-          </div>
+          </article>
+        </div>
+        <div className="mt-6 rounded-xl bg-slate-900 p-5 text-sm leading-relaxed text-slate-100">
+          <h3 className="font-semibold text-teal-200">Zero Trust Overlay</h3>
+          <p className="mt-1">{ZERO_TRUST}</p>
+          <p className="mt-2">{REVIEW_LIMIT}</p>
+          <a href="https://csrc.nist.gov/pubs/sp/800/207/final" className="mt-2 inline-block underline underline-offset-2">NIST SP 800-207</a>
         </div>
 
         <div className="mt-5 max-w-4xl text-sm leading-relaxed text-slate-700">
           <h3 className="font-semibold text-slate-900">OpenAI Zero Data Retention and Private Safety Processing</h3>
           <p className="mt-1">
-            OpenAI’s Zero Data Retention (ZDR) excludes customer content from abuse-monitoring logs for
-            eligible API usage, subject to endpoint and feature limitations. With Private Safety Processing
-            (PSP), selected records are encrypted in customer-controlled regional storage and reviewed
-            asynchronously in a hardware-attested runtime that disables human access to protected content.
-            Only predefined signals and approved metadata leave review in plaintext. Detailed findings
-            return encrypted to customer-controlled storage.
-          </p>
-          <p className="mt-2">
-            OpenAI describes its Private Inference API preview as a separate protection for data in use
-            based on confidential computing.{' '}
+            Check eligibility, endpoint exceptions and retention settings in the provider documentation.
+            Review the data controls, private inference and safety processing commitments separately.{' '}
             <a href="https://openai.com/business/private-intelligence/" className="font-semibold text-blue-700 underline underline-offset-2">
               OpenAI Private Intelligence
             </a>

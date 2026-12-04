@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import { TRUST_RULES } from '../data/governance';
 import {
   LIFECYCLE_STEPS,
   RESILIENCE_GATES,
@@ -70,9 +70,10 @@ export const LifecycleAndGatesSection: React.FC<LifecycleAndGatesSectionProps> =
                 Proposed Resilience Gates
               </h3>
               <p className="mt-1 text-sm text-slate-600">
-                Thresholds are examples. Expected passes are authored assumptions for the selected scenario.
-                A future experiment must collect evidence before a gate can be evaluated.
+                Each target is a hypothesis. A future experiment must supply independent evidence for any pass. Untargeted controls still apply wherever the operation requires them.
               </p>
+              <p className="mt-2 text-sm font-semibold text-blue-900">{TRUST_RULES.join(' · ')}</p>
+              <p aria-live="polite" className="mt-2 text-sm text-slate-700">{snapshot.selectedScenario?.title ?? 'Select a modeled fault to see the relevant targets.'}</p>
             </div>
 
             <div className="overflow-x-auto bg-white border border-slate-200 rounded-xl" role="region" aria-label="Proposed resilience gates" tabIndex={0}>
@@ -97,17 +98,16 @@ export const LifecycleAndGatesSection: React.FC<LifecycleAndGatesSectionProps> =
                       ? snapshot.selectedScenario.rtoTarget ?? 'Not applicable'
                       : gate.threshold;
                     return (
-                      <tr key={gate.id} className="hover:bg-slate-50 transition-colors">
+                      <tr key={gate.id} id={`gate-${gate.id}`} className="scroll-mt-32 target:bg-blue-50 hover:bg-slate-50 transition-colors">
                         <td className="py-3 px-4 font-medium text-slate-900">{gate.criterion}</td>
-                        <td className="py-3 px-4 font-mono tabular-nums text-slate-700 whitespace-nowrap">
+                        <td className="py-3 px-4 font-mono tabular-nums text-slate-700">
                           {target}
                         </td>
                         <td className="py-3 px-4 text-slate-500">{gate.verificationSource}</td>
                         <td className="py-3 px-4 text-right whitespace-nowrap">
                           {status === 'expected_pass' ? (
-                            <span className="inline-flex items-center gap-1 font-mono font-semibold text-emerald-700">
-                              <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                              EXPECTED PASS
+                            <span className="inline-flex items-center gap-1 font-mono font-semibold text-blue-800">
+                              MODELED TARGET
                             </span>
                           ) : (
                             <span className="font-mono text-slate-600">NOT EVALUATED</span>

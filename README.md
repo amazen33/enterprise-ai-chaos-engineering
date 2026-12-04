@@ -1,18 +1,24 @@
 # Enterprise AI Chaos Engineering
 
-**Architecture Blueprint & Resilience Lab** is an interactive reference architecture for designing and discussing failure scenarios in distributed AI platforms. The initial release, **v0.1.0**, is a browser-based modeling prototype.
+**ChaosAI Architecture** is an interactive reference architecture for designing and discussing failure scenarios in distributed AI platforms. The initial release, **v0.1.0**, is a browser-based modeling prototype.
 
 [Open the live lab](https://chaos.amazen33.dev/)
 
-Select a scenario to inspect the affected nodes and dependency paths, proposed experiment method, resilience mechanism, invariant, and illustrative metrics. The diagram starts in the nominal model state and can be downloaded as a standalone SVG.
+The current lab builds on v0.1.0 with 23 modeled scenarios across five domains. Select a scenario to inspect the affected nodes and dependency paths, proposed experiment method, resilience mechanism, invariant, and illustrative metrics. The diagram starts in the nominal model state and can be downloaded as a standalone SVG.
 
-The [agentic AI architecture diagrams](https://chaos.amazen33.dev/#agentic-architecture) connect MCP, enterprise APIs, inference, and governance to modeled authorization, tool execution, and recovery scenarios.
+## Enterprise AI Architecture series
 
-The [attested enclave sequence](https://chaos.amazen33.dev/#attested-enclave) illustrates quote-bound TLS, customer-controlled encrypted storage, and a separate attested review workload with two governed outputs. The section lists evidence to collect from a real deployment.
+| Interactive view | What to inspect | Finalized animation |
+| --- | --- | --- |
+| [MCP + Enterprise APIs](https://chaos.amazen33.dev/#mcp-and-enterprise-apis) | Follow a host request through MCP to a domain service. Reject invalid metadata and returned data. | [MCP GIF](public/media/post-1-mcp-apis-architecture.gif) |
+| [Inference, Harness & Governance](https://chaos.amazen33.dev/#inference-harness-governance) | Compare model proposals, harness orchestration and authoritative business execution. Change an approval binding. | [Runtime GIF](public/media/post-2-inference-harness-governance.gif) |
+| [Confidential AI](https://chaos.amazen33.dev/#attested-enclave) | Compare a failed endpoint check with delayed independent review and blocked disclosure. Export the selected flow diagram. | [Two-flow GIF](public/media/post-3-attested-ai-loop.gif) |
+
+The confidential sequence is an illustrative design. It makes no claim about independently verified OpenAI internals.
 
 ## Implementation scope
 
-The React and TypeScript app projects pre-authored scenario data onto a reference topology. Selecting a scenario runs no experiment, deploys no infrastructure, and sends no requests to an AI API. Metrics, recovery times, and targets are illustrative. An **EXPECTED PASS** records an authored hypothesis. **NOT EVALUATED** means the model makes no pass claim for that gate. Runtime evidence is unavailable in this release.
+The React and TypeScript app projects pre-authored scenario data onto a reference topology. Selecting a scenario runs no experiment, deploys no infrastructure, and sends no requests to an AI API. Metrics, recovery times, and targets are illustrative. A **MODELED TARGET** identifies an authored expectation to verify. **NOT EVALUATED** means the model makes no pass claim for that gate. Runtime evidence is unavailable in this release.
 
 ## Reference architecture and failure domains
 
@@ -23,7 +29,7 @@ The [architecture guide](docs/architecture.md) describes six planes: edge and in
 | Application | Spring Boot pod loss, FastAPI worker loss, PostgreSQL connectivity and connection pool exhaustion |
 | Distributed systems | Discovery failure, network delay and packet loss, Kafka partition, retry budgets and durable outbox |
 | AI infrastructure and RAG | vLLM outage and fallback, GPU pressure, embedding failure, vector store loss, malformed responses, interrupted tool calls |
-| AI security and governance | Denied tool requests, untrusted tool observations, authorization-service outage |
+| AI security and governance | Denied or changed requests, invalid observations and MCP data, policy outage, failed attestation, delayed review and restricted disclosure |
 | Delivery and deployment | Interrupted delivery job, rejected canary and rollback, runner loss and independent cleanup |
 
 ## Experiment lifecycle
@@ -75,7 +81,7 @@ Protected operations must fail closed when an explicit, applicable authorization
 
 ## Roadmap and contributions
 
-1. Build an isolated, instrumented application lab and validate scoped TCP delay and disconnections with [Toxiproxy](https://github.com/Shopify/toxiproxy). Record baseline, fault window, recovery, and business and security evidence.
+1. Build an isolated, instrumented application lab and validate scoped TCP delay and disconnections with [Toxiproxy](https://github.com/Shopify/toxiproxy). Measure the baseline, fault window and recovery with OpenTelemetry. Reconcile business and security evidence independently.
 2. Add a separately triggered Kubernetes lab using [Chaos Mesh](https://chaos-mesh.org/) after application experiments and cleanup checks are repeatable.
 3. Add measured experiment evidence as a separate results format, then assess which checks can become release gates.
 
@@ -83,4 +89,4 @@ Live execution, telemetry collection, real authorization enforcement, and automa
 
 ## License and artwork
 
-The project source and documentation are available under the [Apache License 2.0](LICENSE). See [artwork provenance](docs/artwork-provenance.md) for the illustrations included in v0.1.0. Third-party dependencies and reference technologies retain their own licenses. The lockfile records dependency licenses, including MPL-2.0 for Lightning CSS and its native packages.
+The project source and documentation are available under the [Apache License 2.0](LICENSE). See [artwork provenance](docs/artwork-provenance.md) for the current series and the archived v0.1.0 illustrations. Third-party dependencies and reference technologies retain their own licenses. The lockfile records dependency licenses, including MPL-2.0 for Lightning CSS and its native packages.

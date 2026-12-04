@@ -23,9 +23,15 @@ The prototype helps choose a hypothesis and identify affected components, expect
 
 An expected result can guide the experiment. Publish a measured pass only when evidence meets the predefined criterion. If the necessary evidence is missing, record the gate as unevaluated. Capture the service-level objective (SLO) window and its denominator, especially when calculating a percentage from a small sample. Define the recovery time objective (RTO) for the specific capability being restored.
 
+## Architecture checks for future experiments
+
+Use the [four governance controls and two protection flows](architecture.md#bidirectional-trust) when the corresponding boundary is exercised. Correlate the identity decision, exact approval binding, validation result and service effects. A denial requires evidence of zero protected dispatches. Compare rejected observations with actual context admissions. Keep raw protected content out of evidence.
+
+For Flow A, match verifier failures to zero protected prompt bytes. For Flow B, track lag, independent key grants, allowed plaintext fields and encrypted return receipts. A late review cannot substitute for a synchronous decision. The browser illustrates these checks and collects no execution evidence.
+
 ## First integration targets
 
-1. **Toxiproxy application lab.** Start with one disposable Spring Boot client and database dependency. Introduce latency, timeouts, and TCP resets on the scoped proxy link. Verify bounded waits, atomic writes, and recovery with independent receipts. An HTTP status fixture requires an application-layer stub. [Toxiproxy](https://github.com/Shopify/toxiproxy)
+1. **Toxiproxy application lab.** Start with one isolated Spring Boot write path and PostgreSQL. Introduce bounded latency on the proxy link. Measure errors and recovery with OpenTelemetry. Independently reconcile attempts and retries against committed rows and outbox records. An HTTP status fixture requires an application-layer stub. [Toxiproxy](https://github.com/Shopify/toxiproxy)
 2. **Chaos Mesh Kubernetes lab.** Start with one tagged workload and one explicitly scoped experiment. Add pod or network experiments only after baseline and recovery checks work. Verify the fault disappears and workload health returns even when the runner exits. Duration is one safeguard. Recovery also depends on a reachable and functioning experiment controller. [Chaos Mesh network faults](https://chaos-mesh.org/docs/simulate-network-chaos-on-kubernetes/)
 
 The repository's ordinary build workflow runs deterministic code tests. Keep live experiments in a separate workflow with explicit triggers and scoped access. Use [LitmusChaos](https://litmuschaos.io/) as an alternative reference for Kubernetes experiment orchestration.

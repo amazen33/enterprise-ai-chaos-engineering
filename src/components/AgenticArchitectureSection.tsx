@@ -1,3 +1,5 @@
+import { GOVERNANCE_CONTROLS, TRUST_RULES } from '../data/governance';
+import { SERIES_MEDIA } from '../data/seriesMedia';
 import { AnimatedDiagram } from './AnimatedDiagram';
 
 interface AgenticArchitectureSectionProps {
@@ -29,7 +31,7 @@ export function AgenticArchitectureSection({ onExploreScenario }: AgenticArchite
         <div className="mt-8 space-y-10">
           <article id="mcp-and-enterprise-apis" aria-labelledby="mcp-and-enterprise-apis-title" className="scroll-mt-28 lg:scroll-mt-20">
             <h3 id="mcp-and-enterprise-apis-title" className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
-              MCP and enterprise APIs
+              MCP + Enterprise APIs
             </h3>
             <p className="mt-3 max-w-4xl text-sm leading-relaxed text-slate-600 sm:text-base">
               Enterprise services expose business capabilities through REST, GraphQL, gRPC, and event-driven
@@ -38,16 +40,17 @@ export function AgenticArchitectureSection({ onExploreScenario }: AgenticArchite
               communication, and the MCP server can delegate work to existing enterprise services.
             </p>
 
+            <ol className="mt-5 grid gap-4 text-sm leading-relaxed text-slate-700 md:grid-cols-3">
+              <li><strong className="block text-slate-900">Layer 1 · Enterprise Services &amp; Domain</strong>APIs and databases enforce resource access, business rules and transaction integrity.</li>
+              <li><strong className="block text-slate-900">Layer 2 · MCP Interoperability Layer</strong>Clients and servers exchange capability descriptions, tool calls, resources and prompt templates.</li>
+              <li><strong className="block text-slate-900">Layer 3 · AI Host &amp; Orchestration</strong>The host coordinates inference, task state and tool selection through its MCP client.</li>
+            </ol>
+            <p className="mt-3 text-sm text-slate-700"><strong>Cross-Cutting Enterprise Controls</strong> apply identity, authorization, validation, rate limits, tracing and audit across all three layers.</p>
             <AnimatedDiagram
               id="mcp-and-enterprise-apis-diagram"
               label="Scrollable MCP and enterprise APIs diagram"
               alt="An AI host uses an MCP client to reach a server that exposes tools, resources, and prompts backed by enterprise services. Identity, validation, audit, and approvals span the boundaries."
-              animation="post-1-mcp-apis-architecture.webp"
-              gif="post-1-mcp-apis-architecture.gif"
-              preview="post-1-mcp-apis-architecture-preview.webp"
-              width={1600}
-              height={900}
-              loopLabel="4.2-second loop"
+              {...SERIES_MEDIA.mcp}
             />
 
             <div className="mt-5 max-w-4xl space-y-3 text-sm leading-relaxed text-slate-700">
@@ -58,17 +61,16 @@ export function AgenticArchitectureSection({ onExploreScenario }: AgenticArchite
                 any required action-bound approval. Durable idempotency prevents duplicate effects on retry.
               </p>
               <p>
-                The July 28, 2026 MCP revision removed protocol sessions and the MCP initialization handshake.
-                Streamable HTTP uses per-request metadata and routing headers such as <code>Mcp-Method</code> and{' '}
-                <code>Mcp-Name</code> where applicable. Applications still manage workflow state,
-                identity propagation, and request correlation.{' '}
-                <a href="https://blog.modelcontextprotocol.io/posts/2026-07-28/" className={scenarioLinkClass}>
-                  MCP release notes
+                In the July 2026 MCP profile, Streamable HTTP operates without protocol-level sessions.
+                Enterprise applications must explicitly persist workflow state, propagate authenticated identity,
+                correlate requests and carry distributed tracing across service calls.{' '}
+                <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http" className={scenarioLinkClass}>
+                  MCP Streamable HTTP specification
                 </a>
               </p>
               <p>
                 At the integration boundary, scope delegated credentials to the intended service and operation.
-                Validate capability definitions, tool metadata, arguments, and results. Apply rate limits,
+                Treat MCP annotations and metadata as untrusted hints. Check provenance, schema, content and policy for definitions and returned tool or resource data before use. Validate arguments independently. Apply rate limits,
                 timeouts, bounded retries, and correlated traces and audit records across the full call path.
               </p>
             </div>
@@ -79,35 +81,30 @@ export function AgenticArchitectureSection({ onExploreScenario }: AgenticArchite
                 with the tool-dispatch trace and independently confirm zero protected state changes when authorization is unavailable.
               </p>
               <p className="mt-2">
-                <a href="#failure-diagram" onClick={() => onExploreScenario('sec_authz_outage')} className={scenarioLinkClass}>
+                <a href="#scenario-view" onClick={() => onExploreScenario('sec_authz_outage')} className={scenarioLinkClass}>
                   Model an authorization outage
-                </a>
+                </a>{' · '}
+                <a href="#scenario-view" onClick={() => onExploreScenario('sec_mcp_contract')} className={scenarioLinkClass}>Inspect rejected MCP data</a>
               </p>
             </div>
           </article>
 
           <article id="inference-harness-governance" aria-labelledby="inference-harness-governance-title" className="scroll-mt-28 border-t border-slate-200 pt-10 lg:scroll-mt-20">
             <h3 id="inference-harness-governance-title" className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
-              Inference, harness, and governance
+              Inference, Harness &amp; Governance
             </h3>
             <p className="mt-3 max-w-4xl text-sm leading-relaxed text-slate-600 sm:text-base">
-              Inference executes the model and generates text or a proposed tool call. The harness
-              assembles context, maintains task state, and coordinates execution and recovery.
-              Governance evaluates each sensitive action against the authenticated identity, delegated
-              permissions, resource policy, and any required approval before dispatch. Enterprise services
-              execute the business operation and enforce domain rules and transaction integrity.
+              The inference stack generates and decodes tokens while managing KV-cache and GPU memory.
+              The agent harness runs the loop, manages context and task state, routes tools and restores checkpoints.
+              Enterprise services own APIs, databases, domain logic and transaction integrity.
+              Enterprise governance spans all three responsibilities and every integration boundary.
             </p>
 
             <AnimatedDiagram
               id="inference-harness-governance-diagram"
               label="Scrollable inference, harness, and governance diagram"
-              alt="The model proposes actions and the harness coordinates execution. Enterprise governance spans both layers and enforces identity-bound authorization, action-bound approval, validation of untrusted tool outputs, and continuous authorization and audit."
-              animation="inference-harness-governance-v2.webp"
-              gif="inference-harness-governance-v2.gif"
-              preview="inference-harness-governance-v2-preview.webp"
-              width={1600}
-              height={900}
-              loopLabel="4.2-second loop"
+              alt="The model proposes actions and the harness coordinates execution. Enterprise governance spans inference, the harness and enterprise services and enforces identity-bound authorization, action-bound approval, validation of untrusted tool outputs, and continuous authorization and audit."
+              {...SERIES_MEDIA.runtime}
             />
 
             <div className="mt-6 max-w-4xl text-sm leading-relaxed text-slate-700">
@@ -121,35 +118,36 @@ export function AgenticArchitectureSection({ onExploreScenario }: AgenticArchite
             </div>
 
             <div className="mt-5 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm leading-relaxed text-slate-700">
-              <h4 className="font-semibold text-slate-900">Verify both directions of the tool boundary</h4>
-              <p className="mt-1">
-                Bind human approval to the exact tool invocation and canonical payload, such as the destination
-                account, currency, and amount of a payment. A material change to the action or relevant business
-                state invalidates approval. Reauthorize before dispatch and obtain renewed approval when policy requires it.
-              </p>
-              <p className="mt-2">
-                Reevaluate identity, delegated permissions, resource ownership, and policy before every sensitive action
-                and audit the decision. Validate the provenance, schema, and content of tool outputs before using
-                them as context. If a write is interrupted, reconcile its durable outcome before retrying.
-              </p>
+              <h4 className="font-semibold text-slate-900">Bidirectional trust</h4>
+              <p className="mt-1 font-medium text-blue-900">{TRUST_RULES.join(' · ')}</p>
+              <dl className="my-4 grid gap-4 sm:grid-cols-2">
+                {GOVERNANCE_CONTROLS.map(control => (
+                  <div key={control.id}>
+                    <dt className="font-semibold">{control.criterion}</dt>
+                    <dd>{control.requirement}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p>Reconcile interrupted writes against durable service records before retrying.</p>
               <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-2" aria-label="Related harness failure scenarios">
+                <li><a href="#scenario-view" onClick={() => onExploreScenario('sec_changed_approval')} className={scenarioLinkClass}>Changed approval</a></li>
                 <li>
-                  <a href="#failure-diagram" onClick={() => onExploreScenario('ai_vllm_unavailable')} className={scenarioLinkClass}>
+                  <a href="#scenario-view" onClick={() => onExploreScenario('ai_vllm_unavailable')} className={scenarioLinkClass}>
                     vLLM inference outage
                   </a>
                 </li>
                 <li>
-                  <a href="#failure-diagram" onClick={() => onExploreScenario('ai_malformed_llm')} className={scenarioLinkClass}>
+                  <a href="#scenario-view" onClick={() => onExploreScenario('ai_malformed_llm')} className={scenarioLinkClass}>
                     Invalid model output
                   </a>
                 </li>
                 <li>
-                  <a href="#failure-diagram" onClick={() => onExploreScenario('ai_interrupt_tool')} className={scenarioLinkClass}>
+                  <a href="#scenario-view" onClick={() => onExploreScenario('ai_interrupt_tool')} className={scenarioLinkClass}>
                     Interrupted tool execution
                   </a>
                 </li>
                 <li>
-                  <a href="#failure-diagram" onClick={() => onExploreScenario('sec_malicious_observation')} className={scenarioLinkClass}>
+                  <a href="#scenario-view" onClick={() => onExploreScenario('sec_malicious_observation')} className={scenarioLinkClass}>
                     Untrusted tool observation
                   </a>
                 </li>

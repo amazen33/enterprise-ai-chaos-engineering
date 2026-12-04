@@ -48,7 +48,7 @@ export const Header: React.FC<HeaderProps> = ({ onExportSvg }) => {
             href="#attested-enclave"
             className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
           >
-            Attested Enclave
+            Confidential AI
           </a>
           <a
             href="#lifecycle-gates"

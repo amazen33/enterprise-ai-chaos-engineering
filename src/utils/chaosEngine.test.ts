@@ -1,3 +1,4 @@
+import { PRIVATE_FRAMES } from '../data/privateFlows';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
@@ -13,7 +14,8 @@ import {
   buildStandaloneDiagramSvg,
   computeSimulationSnapshot,
   getDomainFaults,
-  getEdgeCoordinates,
+  edgePoints,
+  getDiagramModel,
 } from './chaosEngine';
 
 test('nominal view shows the complete reference topology without evaluating gates', () => {
@@ -48,7 +50,7 @@ test('the catalog has all five domains and valid, unique references throughout',
   const edges = new Set(ARCHITECTURE_EDGES.map(({ id }) => id));
   const gates = new Set(RESILIENCE_GATES.map(({ id }) => id));
   for (const node of nodes.values()) {
-    const plane = ARCHITECTURE_PLANES.find(({ id }) => id === node.plane);
+    const plane = [...ARCHITECTURE_PLANES, ...PRIVATE_FRAMES].find(({ id }) => id === node.plane);
     assert.ok(plane, node.id);
     assert.ok(node.x >= plane.x && node.x + node.w <= plane.x + plane.w, node.id);
     assert.ok(node.y >= plane.y && node.y + node.h <= plane.y + plane.h, node.id);
@@ -58,7 +60,9 @@ test('the catalog has all five domains and valid, unique references throughout',
     const to = nodes.get(edge.to);
     assert.ok(from && to, edge.id);
     assert.notEqual(from, to, edge.id);
-    const { x1, y1, x2, y2 } = getEdgeCoordinates(from, to);
+    const points = edgePoints(edge, from, to).split(' ').map(pair => pair.split(',').map(Number));
+    const [x1, y1] = points[0];
+    const [x2, y2] = points[points.length - 1];
     assert.ok([x1, y1, x2, y2].every(Number.isFinite), edge.id);
     assert.ok(Math.abs(x1 - (from.x + from.w / 2)) >= from.w / 2 - 0.001 ||
       Math.abs(y1 - (from.y + from.h / 2)) >= from.h / 2 - 0.001, edge.id);
@@ -158,7 +162,7 @@ test('standalone SVG carries scenario context, escaped labels, planes, and consi
   assert.match(svg, /CLIENTS|Clients &amp; Consumers/);
   assert.match(svg, /TRANSACTIONS &amp; EVENTS/);
   assert.match(svg, /marker-end="url\(#arrow-blocked\)"/);
-  assert.equal((svg.match(/<line /g) ?? []).length, ARCHITECTURE_EDGES.length);
+  assert.equal((svg.match(/<polyline /g) ?? []).length, getDiagramModel(computeSimulationSnapshot(null)).edges.length);
   assert.match(buildStandaloneDiagramSvg(null), /Nominal Model State/);
   const invalid = buildStandaloneDiagramSvg('<unknown>');
   assert.match(invalid, /Unknown scenario ID/);

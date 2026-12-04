@@ -20,7 +20,9 @@ flowchart LR
   business --> orchestrator
   orchestrator --> workers[Python AI services]
   orchestrator --> policy[Authorization engine]
-  orchestrator -->|Proposed action| sandbox[Tool sandbox]
+  orchestrator <-->|Check proposals and observations| sandbox[Tool sandbox]
+  sandbox <-->|Host MCP client| mcp[MCP server]
+  mcp <-->|Authorized domain calls| business
   sandbox -->|Independent decision| policy
   orchestrator --> inference[vLLM]
   workers --> inference
@@ -34,6 +36,42 @@ flowchart LR
   delivery --> orchestrator
   orchestrator -->|Representative OTel signals| telemetry[Observability]
 ```
+
+## Enterprise AI Architecture series
+
+The six deployment planes describe where dependencies live. The following responsibilities span those planes.
+
+- **Inference Stack** generates and decodes tokens, including proposed tool calls. It manages KV-cache and GPU memory.
+- **Agent Harness** assembles context, runs the loop, stores task state, routes tools and resumes checkpoints.
+- **Enterprise Services** own APIs, databases, domain logic, transaction integrity and authoritative receipts.
+- **Enterprise Governance** applies across all three and their boundaries, including fallback, retry and resume.
+
+### Bidirectional trust
+
+**Proposal ≠ Authorization. Tool Output ≠ Trusted Instruction.** The inspector projects synthetic decisions. Real enforcement belongs at the relevant service, dispatch and context boundaries.
+
+| Control | Required behavior | Evidence to reconcile |
+| --- | --- | --- |
+| Identity-Bound Authorization | Require valid arguments and a current explicit allow for caller, agent, delegated scope, tenant, resource and action. Deny on unavailable policy. | Decision, dispatch and service receipt |
+| Action-Bound Approval | Bind required approval to exact action, canonical payload and relevant business state. A material change invalidates it. Obtain fresh authorization and approval. | Approved and effective bindings, identity, expiry and decision history |
+| Tool-Output Validation | Check provenance, schema, content and policy before context admission. Quarantine failures. Validated data stays subordinate to instructions. | Source, validation decision and admission record |
+| Continuous Authorization & Audit | Check every sensitive operation again. Correlate decisions, approvals, retries, dispatches and effects with minimal disclosure. | Trace, audit and durable records, including denied paths |
+
+### MCP + Enterprise APIs
+
+Layer 1 is Enterprise Services & Domain. Layer 2 is the MCP Interoperability Layer for clients, servers, tools, resources and prompts. Layer 3 is AI Host & Orchestration, including the harness and its client. Cross-cutting enterprise controls apply on every hop. MCP annotations, metadata, returned payloads and RAG records all start untrusted.
+
+The [July 2026 Streamable HTTP profile](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) has no protocol-level sessions. Applications explicitly manage workflow state, identity propagation, request correlation and distributed tracing. Backend policy still governs each operation.
+
+### Confidential AI
+
+The [two-flow sequence](../public/media/post-3-attested-ai-loop.gif) is an illustrative reference design. It makes no claim about independently verified OpenAI internals.
+
+**Flow A · Synchronous Private Inference.** The client sends a fresh nonce through an untrusted routing edge. Verify the signed hardware quote, trust chain, approved TEE measurements and binding of nonce to the ephemeral TLS public key. Pin that key and verify possession before sending protected input. The edge relays the end-to-end encrypted TLS 1.3 prompt and response stream without key access. A failed verification withholds the prompt.
+
+**Flow B · Asynchronous Private Safety Processing.** Encrypt selected records and write them asynchronously to customer-controlled regional storage without blocking inference. The customer controls keys and access. Independently attest the separate Safety Review Runtime and authorize key release. Humans have no access to protected content. Only bounded safety signals and approved operational metadata may leave as plaintext Output A. Detailed Output B returns encrypted to customer-controlled storage.
+
+Measure review lag independently. Review may inform a future decision. Each protected action requires synchronous authorization, and review timing cannot guarantee a next-turn cutoff. The Zero Trust overlay covers identity, attestation, key binding, least privilege, data minimization, retention and access governance.
 
 ## How the model represents failures
 

@@ -15,10 +15,10 @@ export const Header: React.FC<HeaderProps> = ({ onExportSvg }) => {
             href="https://amazen33.dev/"
             aria-label="Back to portfolio"
             title="Back to portfolio"
-            className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 xl:px-3"
+            className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 text-xs font-semibold text-blue-800 transition-colors hover:border-blue-300 hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
-            <span className="hidden xl:inline">Portfolio</span>
+            <span>Back to portfolio</span>
           </a>
           <a
             href="#top"

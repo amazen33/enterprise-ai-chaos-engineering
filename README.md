@@ -75,6 +75,7 @@ Protected operations must fail closed when an explicit, applicable authorization
 | Path | Purpose |
 | --- | --- |
 | `src/data/chaosModel.ts` | Reference topology, scenario catalog, lifecycle, and gate definitions |
+| `src/data/agentAssurance.json` | Canonical agent/MCP profile and hypothesis data, exposed through typed TypeScript imports |
 | `src/utils/` | Deterministic scenario projection, SVG export, and tests |
 | `src/components/` | Diagram, scenario inspector, lifecycle, and resilience gates |
 | `docs/`, `.github/workflows/` | Design and methodology guides, routine CI |

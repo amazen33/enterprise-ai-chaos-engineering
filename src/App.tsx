@@ -51,7 +51,7 @@ export default function App() {
   };
 
   return (
-    <div id="top" className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+    <div id="top" className="lab-shell min-h-screen flex flex-col bg-paper text-ink">
       <Header onExportSvg={handleExportSvg} />
 
       <main id="main-content" className="flex-1">
@@ -71,23 +71,23 @@ export default function App() {
         <LifecycleAndGatesSection snapshot={snapshot} />
       </main>
 
-      <footer className="border-t border-slate-200 bg-slate-50 py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <footer className="border-t border-rule bg-paper py-8">
+        <div className="lab-container flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
           <span>ChaosAI Architecture · Enterprise AI Failure-Mode Model</span>
           <div className="flex flex-wrap justify-center items-center gap-x-6 gap-y-2">
-            <a href="#failure-diagram" className="hover:text-slate-900 transition-colors">
+            <a href="#failure-diagram" className="hover:text-ink transition-colors">
               Failure Diagram
             </a>
-            <a href="#agentic-architecture" className="hover:text-slate-900 transition-colors">
+            <a href="#agentic-architecture" className="hover:text-ink transition-colors">
               Agentic AI
             </a>
-            <a href="#attested-enclave" className="hover:text-slate-900 transition-colors">
+            <a href="#attested-enclave" className="hover:text-ink transition-colors">
               Confidential AI
             </a>
-            <a href="#agent-assurance" className="hover:text-slate-900 transition-colors">
+            <a href="#agent-assurance" className="hover:text-ink transition-colors">
               Agent Assurance
             </a>
-            <a href="#lifecycle-gates" className="hover:text-slate-900 transition-colors">
+            <a href="#lifecycle-gates" className="hover:text-ink transition-colors">
               Lifecycle &amp; Gates
             </a>
           </div>

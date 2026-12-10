@@ -57,17 +57,18 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
   };
 
   return (
-    <section id="failure-diagram" tabIndex={-1} className="scroll-mt-28 pt-7 pb-12 border-b border-slate-200 bg-slate-50 lg:scroll-mt-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="failure-diagram" tabIndex={-1} className="scroll-mt-28 pt-7 pb-12 border-b border-rule bg-paper lg:scroll-mt-20">
+      <div className="lab-container">
+        <p className="lab-eyebrow mb-4">Ahmed Mazen · Architecture &amp; engineering lab</p>
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 pb-6">
           <div className="max-w-3xl">
             <h1
-              className="font-bold tracking-tight text-slate-900 leading-[1.12] [text-wrap:balance]"
+              className="font-bold tracking-tight text-ink leading-[1.12] [text-wrap:balance]"
               style={{ fontSize: 'clamp(1.875rem, 3.1vw, 2.75rem)' }}
             >
-              Enterprise AI Failure-Mode Modeling &amp; Resilience Engineering
+              Enterprise AI Failure-Mode Modeling &amp; <em className="editorial">Resilience Engineering</em>
             </h1>
-            <p className="mt-2.5 text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
+            <p className="mt-2.5 text-sm sm:text-base text-muted leading-relaxed max-w-2xl">
               Explore {FAULT_SCENARIOS.length} modeled failure scenarios grouped into {FAILURE_DOMAINS.length}{' '}
               resilience domains. Trace expected effects across {ARCHITECTURE_PLANES.length} enterprise planes or select a confidential AI scenario to compare two independent protection flows.
             </p>
@@ -78,7 +79,7 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
               type="button"
               onClick={() => onSelectFault(null)}
               disabled={!activeFault}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 disabled:opacity-45 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-rule bg-surface text-ink hover:bg-inset disabled:opacity-45 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" aria-hidden="true" />
               <span>Reset to Nominal</span>
@@ -86,7 +87,7 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
           </div>
         </div>
 
-        <div className="mb-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm leading-relaxed text-blue-950">
+        <div className="mb-4 rounded-lg border border-brand-outline bg-inset px-4 py-2.5 text-sm leading-relaxed text-ink">
           <p>
             <strong>Modeling prototype.</strong> The browser lab builds on the v0.1.0 release. It renders
             predefined scenarios and illustrative metrics. Infrastructure fault injection and runtime telemetry
@@ -105,30 +106,30 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
           </div>
         </div>
 
-        <details className="mb-4 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm leading-relaxed text-slate-700">
-          <summary className="cursor-pointer font-semibold text-slate-900">Architecture coverage</summary>
+        <details className="mb-4 rounded-lg border border-rule bg-surface px-4 py-2.5 text-sm leading-relaxed text-ink">
+          <summary className="cursor-pointer font-semibold text-ink">Architecture coverage</summary>
           <dl className="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-2">
             <div>
-              <dt className="font-semibold text-slate-900">Enterprise application architecture</dt>
+              <dt className="font-semibold text-ink">Enterprise application architecture</dt>
               <dd>Java 21, Spring Boot, Spring Cloud Gateway, and distributed microservices.</dd>
             </div>
             <div>
-              <dt className="font-semibold text-slate-900">AI infrastructure and orchestration</dt>
+              <dt className="font-semibold text-ink">AI infrastructure and orchestration</dt>
               <dd>Spring AI, Python services using FastAPI or Django, vLLM, and retrieval-augmented generation.</dd>
             </div>
             <div>
-              <dt className="font-semibold text-slate-900">Distributed systems</dt>
+              <dt className="font-semibold text-ink">Distributed systems</dt>
               <dd>PostgreSQL, Redis, Kafka, vector databases, service discovery, and network dependencies.</dd>
             </div>
             <div>
-              <dt className="font-semibold text-slate-900">AI security and governance</dt>
+              <dt className="font-semibold text-ink">AI security and governance</dt>
               <dd>
                 Identity-bound authorization, action-bound approval, and fail-closed dispatch. Bidirectional
                 trust checks cover model proposals and data returned by tools, MCP servers, and retrieval.
               </dd>
             </div>
             <div>
-              <dt className="font-semibold text-slate-900">Cloud-native resilience</dt>
+              <dt className="font-semibold text-ink">Cloud-native resilience</dt>
               <dd>Kubernetes, delivery pipelines, observability, and proposed resilience gates.</dd>
             </div>
           </dl>
@@ -139,7 +140,7 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
           <div
             role="group"
             aria-label="Chaos Failure Domains"
-            className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-200/75 rounded-lg"
+            className="flex flex-wrap items-center gap-1.5 p-1 bg-inset/75 rounded-lg"
           >
             {FAILURE_DOMAINS.map((domain) => {
               const isActive = domain.id === selectedDomain;
@@ -157,8 +158,8 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
                   }}
                   className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-surface text-ink shadow-sm'
+                      : 'text-muted hover:text-ink'
                   }`}
                 >
                   {domain.index}. {domain.shortName}
@@ -167,7 +168,7 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
             })}
           </div>
 
-          <p className="text-xs text-slate-600 max-w-md">
+          <p className="text-xs text-muted max-w-md">
             {activeDomainMeta.objective}
           </p>
         </div>
@@ -184,22 +185,22 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
                 aria-pressed={isSelected}
                 className={`text-left p-3.5 rounded-xl border transition-colors cursor-pointer ${
                   isSelected
-                    ? 'bg-slate-900 border-slate-900 text-white'
-                    : 'bg-white border-slate-200 text-slate-900 hover:border-slate-300'
+                    ? 'bg-action border-action text-on-action'
+                    : 'bg-surface border-rule text-ink hover:border-rule'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <span className="text-sm font-semibold leading-snug">{fault.title}</span>
                   <Zap
                     className={`w-4 h-4 shrink-0 mt-0.5 ${
-                      isSelected ? 'text-amber-400' : 'text-slate-400'
+                      isSelected ? 'text-on-action' : 'text-muted'
                     }`}
                     aria-hidden="true"
                   />
                 </div>
                 <p
                   className={`mt-1 text-xs font-mono ${
-                    isSelected ? 'text-slate-300' : 'text-slate-500'
+                    isSelected ? 'text-on-action/80' : 'text-muted'
                   }`}
                 >
                   Proposed: {fault.proposedMethod}
@@ -399,29 +400,29 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
           {/* Scenario Inspector Panel */}
           <aside
             aria-label="Failure scenario details"
-            className="min-w-0 xl:col-span-4 bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between"
+            className="min-w-0 xl:col-span-4 bg-surface border border-rule rounded-xl p-6 flex flex-col justify-between"
           >
             {activeFault ? (
               <div className="space-y-5">
-                <div className="pb-4 border-b border-slate-200">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-600">
+                <div className="pb-4 border-b border-rule">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-muted">
                     <span>Proposed: {activeFault.proposedMethod}</span>
                     {activeFault.rtoTarget && (
-                      <span className="tabular-nums font-semibold text-slate-900">
+                      <span className="tabular-nums font-semibold text-ink">
                         Example RTO {activeFault.rtoTarget}
                       </span>
                     )}
                   </div>
-                  <h3 className="mt-2 text-lg font-bold text-slate-900 leading-snug">
+                  <h3 className="mt-2 text-lg font-bold text-ink leading-snug">
                     {activeFault.title}
                   </h3>
-                  <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                  <p className="mt-2 text-sm text-muted leading-relaxed">
                     {activeFault.summary}
                   </p>
                 </div>
 
                 <div>
-                  <h4 className="text-xs font-semibold text-slate-900 uppercase tracking-wider">
+                  <h4 className="text-xs font-semibold text-ink uppercase tracking-wider">
                     Modeled Blast Radius &amp; Node Responses
                   </h4>
                   <ul className="mt-2.5 space-y-2.5">
@@ -431,52 +432,52 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
                       return (
                         <li
                           key={impact.nodeId}
-                          className="text-xs border border-slate-200 rounded-lg p-3 bg-slate-50"
+                          className="text-xs border border-rule rounded-lg p-3 bg-paper"
                         >
-                          <div className="flex items-center justify-between gap-2 font-semibold text-slate-900">
+                          <div className="flex items-center justify-between gap-2 font-semibold text-ink">
                             <span>{targetNode?.label ?? impact.nodeId}</span>
                             <span
                               className={`font-mono ${
                                 impact.status === 'faulted'
-                                  ? 'text-red-700'
+                                  ? 'text-status-fault'
                                   : impact.status === 'fail_closed'
-                                  ? 'text-blue-800'
+                                  ? 'text-status-contained'
                                   : impact.status === 'fallback_active'
-                                  ? 'text-emerald-700'
-                                  : 'text-amber-700'
+                                  ? 'text-status-fallback'
+                                  : 'text-status-caution'
                               }`}
                             >
                               {statusLabel}
                             </span>
                           </div>
-                          <p className="mt-1 text-slate-600 leading-relaxed">{impact.reason}</p>
+                          <p className="mt-1 text-muted leading-relaxed">{impact.reason}</p>
                         </li>
                       );
                     })}
                   </ul>
                 </div>
 
-                <div className="pt-4 border-t border-slate-200 space-y-3">
+                <div className="pt-4 border-t border-rule space-y-3">
                   <div>
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-status-fallback" aria-hidden="true" />
                       <span>Expected Resilience Mechanism</span>
                     </div>
-                    <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+                    <p className="mt-1 text-xs text-muted leading-relaxed">
                       {activeFault.expectedMechanism}
                     </p>
                   </div>
 
-                  <div className="p-3 rounded-lg bg-blue-50 border border-blue-200">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-blue-950">
-                      <ShieldAlert className="w-3.5 h-3.5 text-blue-700" aria-hidden="true" />
+                  <div className="p-3 rounded-lg bg-inset border border-brand-outline">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+                      <ShieldAlert className="w-3.5 h-3.5 text-brand" aria-hidden="true" />
                       <span>Security &amp; Business Invariant</span>
                     </div>
-                    <p className="mt-1 text-xs text-blue-900 leading-relaxed">
+                    <p className="mt-1 text-xs text-ink leading-relaxed">
                       {activeFault.invariant}
                     </p>
                     {boundary && (
-                      <div className="mt-2 text-xs text-blue-950">
+                      <div className="mt-2 text-xs text-ink">
                         <strong>Modeled decision</strong>
                         {boundary.dispatch && <p>{boundary.dispatch}</p>}
                         {boundary.context && <p>{boundary.context}</p>}
@@ -484,7 +485,7 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
                       </div>
                     )}
                     {checks.length > 0 && (
-                      <div className="mt-3 border-t border-blue-200 pt-2 text-xs text-blue-950">
+                      <div className="mt-3 border-t border-brand-outline pt-2 text-xs text-ink">
                         <h4 className="font-semibold">Governance checks to verify</h4>
                         {!diagram.privateView && <p className="mt-1">{TRUST_RULES.join(' · ')}</p>}
                         <ul className="mt-2 space-y-1">
@@ -501,20 +502,20 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
                   </div>
 
                   <div>
-                    <h4 className="text-xs font-semibold text-slate-900 mb-2">
+                    <h4 className="text-xs font-semibold text-ink mb-2">
                       Illustrative Scenario Metrics
                     </h4>
-                    <p className="text-xs text-slate-600 mb-2">
+                    <p className="text-xs text-muted mb-2">
                       Example values for a future experiment. No measurements were collected.
                     </p>
                     <div className="space-y-1.5">
                       {activeFault.illustrativeSignals.map((sig) => (
                         <div
                           key={sig.metric}
-                          className="flex items-start justify-between gap-3 text-xs py-1.5 border-b border-slate-100 last:border-b-0"
+                          className="flex items-start justify-between gap-3 text-xs py-1.5 border-b border-rule last:border-b-0"
                         >
-                          <span className="text-slate-600">{sig.metric}</span>
-                          <span className="font-mono tabular-nums font-medium text-slate-900 text-right">
+                          <span className="text-muted">{sig.metric}</span>
+                          <span className="font-mono tabular-nums font-medium text-ink text-right">
                             {sig.value}
                           </span>
                         </div>
@@ -522,38 +523,38 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
                     </div>
                   </div>
                   <div>
-                    <h4 className="text-xs font-semibold text-slate-900">Expected Service Impact</h4>
-                    <p className="mt-1 text-xs text-slate-600">{activeFault.expectedServiceImpact}</p>
+                    <h4 className="text-xs font-semibold text-ink">Expected Service Impact</h4>
+                    <p className="mt-1 text-xs text-muted">{activeFault.expectedServiceImpact}</p>
                   </div>
                 </div>
               </div>
             ) : (
               <div className="h-full flex flex-col justify-between space-y-6">
                 <div>
-                  <div className="flex items-center gap-2 text-emerald-700 text-xs font-semibold">
+                  <div className="flex items-center gap-2 text-status-fallback text-xs font-semibold">
                     <ShieldCheck className="w-4 h-4" aria-hidden="true" />
                     <span>Nominal Model State</span>
                   </div>
-                  <h3 className="mt-2 text-lg font-bold text-slate-900">
+                  <h3 className="mt-2 text-lg font-bold text-ink">
                     No modeled fault selected
                   </h3>
-                  <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                  <p className="mt-2 text-sm text-muted leading-relaxed">
                     {snapshot.unknownScenario
                       ? 'The requested scenario is unknown. The diagram shows the reference topology.'
                       : 'The diagram shows the reference topology. Infrastructure health and SLO compliance require a measured baseline.'}
                   </p>
                 </div>
 
-                <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
-                    <AlertTriangle className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
+                <div className="p-4 rounded-lg bg-paper border border-rule space-y-2">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+                    <AlertTriangle className="w-3.5 h-3.5 text-status-caution" aria-hidden="true" />
                     <span>Fail-closed authorization</span>
                   </div>
-                  <p className="text-xs text-slate-600 leading-relaxed">
+                  <p className="text-xs text-muted leading-relaxed">
                     Protected operations require an explicit synchronous allow. Deny dispatch when authorization
                     is unavailable. Asynchronous safety review and telemetry inform audit and response.
                   </p>
-                  <a href="#inference-harness-governance" className="inline-block text-xs font-semibold text-blue-700 underline underline-offset-2">
+                  <a href="#inference-harness-governance" className="inline-block text-xs font-semibold text-brand underline underline-offset-2">
                     Review approval and trust boundaries
                   </a>
                 </div>
@@ -564,7 +565,7 @@ export const FailureDiagramSection: React.FC<FailureDiagramSectionProps> = ({
                     onSelectDomain('security');
                     onSelectFault('sec_authz_outage');
                   }}
-                  className="w-full py-2.5 px-4 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="w-full py-2.5 px-4 text-xs font-semibold text-on-action bg-action rounded-lg hover:bg-action-hover transition-colors cursor-pointer"
                 >
                   View Authorization Outage Scenario
                 </button>

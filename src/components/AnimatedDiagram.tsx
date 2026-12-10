@@ -31,12 +31,12 @@ export function AnimatedDiagram({
   const mediaPath = `${import.meta.env?.BASE_URL ?? '/'}media/`;
 
   return (
-    <figure className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+    <figure className="mt-6 overflow-hidden rounded-xl border border-rule bg-paper">
       <div
         role="region"
         aria-label={label}
         tabIndex={0}
-        className="overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-700"
+        className="overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
       >
         <div id={id} className="relative min-w-2xl">
           <img
@@ -62,7 +62,7 @@ export function AnimatedDiagram({
           )}
         </div>
       </div>
-      <figcaption className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 py-3">
+      <figcaption className="flex flex-wrap items-center justify-between gap-3 border-t border-rule bg-surface px-4 py-3">
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
@@ -71,19 +71,19 @@ export function AnimatedDiagram({
               setAnimationLoaded(false);
               setIsPlaying((playing) => !playing);
             }}
-            className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-lg bg-action px-3 py-2 text-sm font-semibold text-on-action hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand cursor-pointer"
           >
             {isPlaying ? <Square className="size-4" aria-hidden="true" /> : <Play className="size-4" aria-hidden="true" />}
             {isPlaying ? 'Stop animation' : 'Play animation'}
           </button>
           <a
             href={`${mediaPath}${gif}`}
-            className="rounded-sm text-sm font-medium text-slate-700 hover:text-slate-900 hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+            className="rounded-sm text-sm font-medium text-ink hover:text-ink hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             Open full-size GIF
           </a>
         </div>
-        <span className="text-sm text-slate-600">{loopLabel}</span>
+        <span className="text-sm text-muted">{loopLabel}</span>
       </figcaption>
     </figure>
   );

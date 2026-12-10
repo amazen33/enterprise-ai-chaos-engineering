@@ -6,20 +6,20 @@ interface AgenticArchitectureSectionProps {
   onExploreScenario: (id: string) => void;
 }
 
-const scenarioLinkClass = 'font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700';
+const scenarioLinkClass = 'font-semibold text-brand underline underline-offset-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand';
 
 export function AgenticArchitectureSection({ onExploreScenario }: AgenticArchitectureSectionProps) {
   return (
     <section
       id="agentic-architecture"
       aria-labelledby="agentic-architecture-title"
-      className="scroll-mt-28 border-b border-slate-200 bg-slate-50 py-12 sm:py-16 lg:scroll-mt-20"
+      className="scroll-mt-28 border-b border-rule bg-paper py-12 sm:py-16 lg:scroll-mt-20"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <h2 id="agentic-architecture-title" className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+        <h2 id="agentic-architecture-title" className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
           Agentic AI Architecture
         </h2>
-        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600 sm:text-base">
+        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted sm:text-base">
           Follow a request from the AI host to enterprise services, then trace how the harness handles
           proposed actions and tool results. Open a modeled scenario to inspect its blast radius and the
           invariant you would verify in a real experiment.
@@ -30,22 +30,22 @@ export function AgenticArchitectureSection({ onExploreScenario }: AgenticArchite
 
         <div className="mt-8 space-y-10">
           <article id="mcp-and-enterprise-apis" aria-labelledby="mcp-and-enterprise-apis-title" className="scroll-mt-28 lg:scroll-mt-20">
-            <h3 id="mcp-and-enterprise-apis-title" className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
+            <h3 id="mcp-and-enterprise-apis-title" className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
               MCP + Enterprise APIs
             </h3>
-            <p className="mt-3 max-w-4xl text-sm leading-relaxed text-slate-600 sm:text-base">
+            <p className="mt-3 max-w-4xl text-sm leading-relaxed text-muted sm:text-base">
               Enterprise services expose business capabilities through REST, GraphQL, gRPC, and event-driven
               interfaces. The Model Context Protocol (MCP) gives AI applications a standard way to discover and
               use tools, resources, and prompts. The host orchestrates the request, its MCP client handles protocol
               communication, and the MCP server can delegate work to existing enterprise services.
             </p>
 
-            <ol className="mt-5 grid gap-4 text-sm leading-relaxed text-slate-700 md:grid-cols-3">
-              <li><strong className="block text-slate-900">Layer 1 · Enterprise Services &amp; Domain</strong>APIs and databases enforce resource access, business rules and transaction integrity.</li>
-              <li><strong className="block text-slate-900">Layer 2 · MCP Interoperability Layer</strong>Clients and servers exchange capability descriptions, tool calls, resources and prompt templates.</li>
-              <li><strong className="block text-slate-900">Layer 3 · AI Host &amp; Orchestration</strong>The host coordinates inference, task state and tool selection through its MCP client.</li>
+            <ol className="mt-5 grid gap-4 text-sm leading-relaxed text-ink md:grid-cols-3">
+              <li><strong className="block text-ink">Layer 1 · Enterprise Services &amp; Domain</strong>APIs and databases enforce resource access, business rules and transaction integrity.</li>
+              <li><strong className="block text-ink">Layer 2 · MCP Interoperability Layer</strong>Clients and servers exchange capability descriptions, tool calls, resources and prompt templates.</li>
+              <li><strong className="block text-ink">Layer 3 · AI Host &amp; Orchestration</strong>The host coordinates inference, task state and tool selection through its MCP client.</li>
             </ol>
-            <p className="mt-3 text-sm text-slate-700"><strong>Cross-Cutting Enterprise Controls</strong> apply identity, authorization, validation, rate limits, tracing and audit across all three layers.</p>
+            <p className="mt-3 text-sm text-ink"><strong>Cross-Cutting Enterprise Controls</strong> apply identity, authorization, validation, rate limits, tracing and audit across all three layers.</p>
             <AnimatedDiagram
               id="mcp-and-enterprise-apis-diagram"
               label="Scrollable MCP and enterprise APIs diagram"
@@ -53,7 +53,7 @@ export function AgenticArchitectureSection({ onExploreScenario }: AgenticArchite
               {...SERIES_MEDIA.mcp}
             />
 
-            <div className="mt-5 max-w-4xl space-y-3 text-sm leading-relaxed text-slate-700">
+            <div className="mt-5 max-w-4xl space-y-3 text-sm leading-relaxed text-ink">
               <p>
                 A banking assistant can retrieve the customer’s last five transactions through an MCP tool
                 and send permitted records to a fraud-analysis service. The backend verifies the caller’s
@@ -74,8 +74,8 @@ export function AgenticArchitectureSection({ onExploreScenario }: AgenticArchite
                 timeouts, bounded retries, and correlated traces and audit records across the full call path.
               </p>
             </div>
-            <div className="mt-5 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm leading-relaxed text-slate-700">
-              <h4 className="font-semibold text-slate-900">Verify the authorization boundary</h4>
+            <div className="mt-5 rounded-lg border border-brand-outline bg-inset p-4 text-sm leading-relaxed text-ink">
+              <h4 className="font-semibold text-ink">Verify the authorization boundary</h4>
               <p className="mt-1">
                 A protected tool needs an explicit allow from policy. In a real test, correlate the policy decision
                 with the tool-dispatch trace and independently confirm zero protected state changes when authorization is unavailable.
@@ -89,11 +89,11 @@ export function AgenticArchitectureSection({ onExploreScenario }: AgenticArchite
             </div>
           </article>
 
-          <article id="inference-harness-governance" aria-labelledby="inference-harness-governance-title" className="scroll-mt-28 border-t border-slate-200 pt-10 lg:scroll-mt-20">
-            <h3 id="inference-harness-governance-title" className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
+          <article id="inference-harness-governance" aria-labelledby="inference-harness-governance-title" className="scroll-mt-28 border-t border-rule pt-10 lg:scroll-mt-20">
+            <h3 id="inference-harness-governance-title" className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
               Inference, Harness &amp; Governance
             </h3>
-            <p className="mt-3 max-w-4xl text-sm leading-relaxed text-slate-600 sm:text-base">
+            <p className="mt-3 max-w-4xl text-sm leading-relaxed text-muted sm:text-base">
               The inference stack generates and decodes tokens while managing KV-cache and GPU memory.
               The agent harness runs the loop, manages context and task state, routes tools and restores checkpoints.
               Enterprise services own APIs, databases, domain logic and transaction integrity.
@@ -107,8 +107,8 @@ export function AgenticArchitectureSection({ onExploreScenario }: AgenticArchite
               {...SERIES_MEDIA.runtime}
             />
 
-            <div className="mt-6 max-w-4xl text-sm leading-relaxed text-slate-700">
-              <h4 className="font-semibold text-slate-900">The agent execution loop</h4>
+            <div className="mt-6 max-w-4xl text-sm leading-relaxed text-ink">
+              <h4 className="font-semibold text-ink">The agent execution loop</h4>
               <ol className="mt-2 list-decimal space-y-1 pl-5">
                 <li>The harness assembles instructions, state, and available tools, then calls inference.</li>
                 <li>The model generates a response or proposes a tool invocation.</li>
@@ -117,9 +117,9 @@ export function AgenticArchitectureSection({ onExploreScenario }: AgenticArchite
               </ol>
             </div>
 
-            <div className="mt-5 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm leading-relaxed text-slate-700">
-              <h4 className="font-semibold text-slate-900">Bidirectional trust</h4>
-              <p className="mt-1 font-medium text-blue-900">{TRUST_RULES.join(' · ')}</p>
+            <div className="mt-5 rounded-lg border border-brand-outline bg-inset p-4 text-sm leading-relaxed text-ink">
+              <h4 className="font-semibold text-ink">Bidirectional trust</h4>
+              <p className="mt-1 font-medium text-ink">{TRUST_RULES.join(' · ')}</p>
               <dl className="my-4 grid gap-4 sm:grid-cols-2">
                 {GOVERNANCE_CONTROLS.map(control => (
                   <div key={control.id}>
@@ -154,8 +154,8 @@ export function AgenticArchitectureSection({ onExploreScenario }: AgenticArchite
               </ul>
             </div>
 
-            <details className="mt-5 rounded-lg border border-slate-200 bg-white p-4 text-sm leading-relaxed text-slate-700">
-              <summary className="cursor-pointer font-semibold text-slate-900">Java-to-AI mapping</summary>
+            <details className="mt-5 rounded-lg border border-rule bg-surface p-4 text-sm leading-relaxed text-ink">
+              <summary className="cursor-pointer font-semibold text-ink">Java-to-AI mapping</summary>
               <dl className="mt-2 space-y-2">
                 <div>
                   <dt className="inline font-semibold">Application artifacts and configuration</dt>{' '}

@@ -4,7 +4,7 @@
 
 [Open the live lab](https://chaos.amazen33.dev/)
 
-The current lab builds on v0.1.0 with 23 modeled scenarios across five domains. Select a scenario to inspect the affected nodes and dependency paths, proposed experiment method, resilience mechanism, invariant, and illustrative metrics. The diagram starts in the nominal model state and can be downloaded as a standalone SVG.
+The current lab builds on v0.1.0 with 35 modeled scenarios across five domains. Select a scenario to inspect the affected nodes and dependency paths, proposed experiment method, resilience mechanism, invariant, and illustrative metrics. The diagram starts in the nominal model state and can be downloaded as a standalone SVG.
 
 ## Enterprise AI Architecture series
 
@@ -90,3 +90,7 @@ Live execution, telemetry collection, real authorization enforcement, and automa
 ## License and artwork
 
 The project source and documentation are available under the [Apache License 2.0](LICENSE). See [artwork provenance](docs/artwork-provenance.md) for the current series and the archived v0.1.0 illustrations. Third-party dependencies and reference technologies retain their own licenses. The lockfile records dependency licenses, including MPL-2.0 for Lightning CSS and its native packages.
+
+## Agent assurance extension
+
+The PSAF v0.5 extension adds 12 selectable modeled adversarial hypotheses and six proposed profiles (AI-003–008), retaining AI-001 dispatch and AI-002 financial integrity. The catalog now contains 35 modeled scenarios. Model projection and deterministic tests are not executed attacks, runtime controls or measured resilience. See [the interactive matrix](https://chaos.amazen33.dev/#agent-assurance) and [PSAF requirements](https://amazen33.dev/writing/psaf#agent-assurance). Source references are the public CrowdStrike tool-chain article and OWASP AI Agent Security guidance; no comparative effectiveness or vendor endorsement is claimed.

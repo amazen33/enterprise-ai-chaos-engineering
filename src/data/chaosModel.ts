@@ -1,5 +1,6 @@
 import { DISPATCH_GATES, GOVERNANCE_CONTROLS, validProposal, type BoundaryCase } from './governance';
 import { PRIVATE_EDGES, PRIVATE_FRAMES, PRIVATE_NODES } from './privateFlows';
+import { agentScenarios } from './agentScenarios';
 import { seriesScenarios } from './seriesScenarios';
 
 export type DomainId =
@@ -746,6 +747,7 @@ export const FAULT_SCENARIOS: FaultScenario[] = [
     expectedPassGateIds: [...DISPATCH_GATES, 'g_rto'],
   },
   ...seriesScenarios,
+  ...agentScenarios,
   {
     id: 'del_interrupt_deploy',
     domainId: 'delivery',

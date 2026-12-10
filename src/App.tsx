@@ -4,6 +4,7 @@ import {
   buildStandaloneDiagramSvg,
   computeSimulationSnapshot,
 } from './utils/chaosEngine';
+import { AgentAssuranceSection } from './components/AgentAssuranceSection';
 import { Header } from './components/Header';
 import { FailureDiagramSection } from './components/FailureDiagramSection';
 import { AgenticArchitectureSection } from './components/AgenticArchitectureSection';
@@ -62,6 +63,8 @@ export default function App() {
         />
 
         <AgenticArchitectureSection onExploreScenario={handleExploreScenario} />
+
+        <AgentAssuranceSection onExploreScenario={handleExploreScenario} />
 
         <AttestedEnclaveSection onExploreScenario={handleExploreScenario} />
 

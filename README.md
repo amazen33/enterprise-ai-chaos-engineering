@@ -94,3 +94,5 @@ The project source and documentation are available under the [Apache License 2.0
 ## Agent assurance extension
 
 The PSAF v0.5 extension adds 12 selectable modeled adversarial hypotheses and six proposed profiles (AI-003–008), retaining AI-001 dispatch and AI-002 financial integrity. The catalog now contains 35 modeled scenarios. Model projection and deterministic tests are not executed attacks, runtime controls or measured resilience. See [the interactive matrix](https://chaos.amazen33.dev/#agent-assurance) and [PSAF requirements](https://amazen33.dev/writing/psaf#agent-assurance). Source references are the public CrowdStrike tool-chain article and OWASP AI Agent Security guidance; no comparative effectiveness or vendor endorsement is claimed.
+
+Each matrix card displays its case ID and primary PSAF control ID, with a link to the published control requirements. Behavioral assurance (AI-006) and adversarial security assurance (AI-008) apply across the matrix alongside the four governance controls. Primary mappings are not exhaustive control coverage.

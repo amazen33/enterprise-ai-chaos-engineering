@@ -84,6 +84,9 @@ export default function App() {
             <a href="#attested-enclave" className="hover:text-slate-900 transition-colors">
               Confidential AI
             </a>
+            <a href="#agent-assurance" className="hover:text-slate-900 transition-colors">
+              Agent Assurance
+            </a>
             <a href="#lifecycle-gates" className="hover:text-slate-900 transition-colors">
               Lifecycle &amp; Gates
             </a>
